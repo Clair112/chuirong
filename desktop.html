@@ -1,0 +1,1236 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《吹绒》源文件 · 电脑版</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{color:#c8cdd6;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+
+  #cv{position:fixed;left:0;top:0;display:block;z-index:1}
+
+  /* 启动层 */
+  #gate{
+    position:fixed;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:26px;
+    background:#000;padding:40px;text-align:center;z-index:20;
+  }
+  #gate h1{font-size:19px;font-weight:200;letter-spacing:16px;letter-spacing:15px;color:#8a929e;padding-left:0;text-indent:15px}
+  #gate p{font-size:13.5px;line-height:2.2;color:#5c626b;max-width:420px}
+  #go{
+    background:transparent;border:1px solid #2c3136;color:#aab2bd;
+    padding:14px 38px;border-radius:3px;font-size:14px;letter-spacing:2px;
+    cursor:pointer;font-family:inherit;transition:.2s;
+  }
+  #go:hover{border-color:#5a6470;color:#e8eef5}
+  #gateMsg{color:#3f454c;font-size:11.5px;line-height:1.9;max-width:420px}
+  .micwrap svg{width:100%;height:auto;display:block}
+  #gateMic{width:min(46vw,420px);margin:0 auto}
+  .air{animation:airflow 2.8s ease-in-out infinite}
+  @keyframes airflow{0%,100%{opacity:.22}50%{opacity:.8}}
+  .micpulse{animation:micp 2.8s ease-in-out infinite}
+  @keyframes micp{0%,100%{opacity:.3;r:8}50%{opacity:.85;r:10}}
+
+  .fchip,.schip{
+    background:#141619;color:#9aa3ad;border:1px solid #23262b;border-radius:4px;
+    padding:8px 11px;font-size:12px;font-family:inherit;cursor:pointer;
+  }
+  .fchip.on,.schip.on{color:#dfe6ee;border-color:#4a5a55;background:#1b2226}
+  #aboutBtn{
+    position:fixed;top:20px;left:20px;z-index:9;
+    background:transparent;border:none;color:#3e464e;font-size:11px;
+    font-family:ui-monospace,monospace;cursor:pointer;letter-spacing:2px;
+  }
+  #about{
+    position:fixed;inset:0;z-index:31;background:#04060a;
+    display:none;flex-direction:column;align-items:center;padding:12vh 24px 40px;
+    overflow-y:auto;
+  }
+  #about.on{display:flex}
+  #about .inner{max-width:430px;width:100%}
+  #about h2{font-size:16px;font-weight:300;letter-spacing:5px;color:#cfd7e0;margin-bottom:22px}
+  #about p{font-size:13px;line-height:2.15;color:#828a94;margin-bottom:14px}
+  #about .sign{font-size:11px;color:#4e565f;letter-spacing:2px;margin-top:12px}
+  #about .close{font-size:10.5px;color:#3f474e;letter-spacing:3px;margin-top:30px}
+  #musBtn{
+    position:fixed;top:18px;right:18px;z-index:9;
+    width:40px;height:40px;border-radius:50%;border:1px solid #232a31;background:rgba(9,11,14,.7);
+    color:#3f474e;font-size:16px;line-height:1;padding:0;font-family:inherit;cursor:pointer;
+  }
+  #musBtn.on{color:#8fd0b8;border-color:#2e4740}
+  .note{font-size:11px;line-height:1.8;color:#5b626b;margin-top:4px}
+
+  /* 顶部细提示 */
+  #tip{
+    position:fixed;left:0;right:0;top:26px;text-align:center;
+    font-size:12.5px;letter-spacing:7px;color:#4a525b;
+    z-index:3;transition:opacity 1.4s;pointer-events:none;
+  }
+  #keyhint{
+    position:fixed;left:18px;bottom:16px;z-index:4;
+    font-size:11px;color:#333a41;font-family:ui-monospace,monospace;
+    pointer-events:none;transition:opacity .3s;
+  }
+
+  /* 右侧面板 */
+  #hud{
+    position:fixed;right:0;top:0;bottom:0;width:348px;z-index:8;
+    padding:0 20px 22px;
+    background:rgba(9,11,14,.97);
+    border-left:1px solid #23262b;
+    overflow-y:auto;
+    transform:translateX(100%);
+    transition:transform .34s cubic-bezier(.22,.7,.3,1);
+  }
+  #hud.on{transform:translateX(0)}
+  #handle{
+    position:sticky;top:0;z-index:2;background:rgba(9,11,14,.97);
+    display:flex;align-items:center;gap:10px;
+    height:52px;margin:0 -20px 6px;padding:0 20px;
+    cursor:pointer;border-bottom:1px solid #1b1e22;
+  }
+  #handle .bar{width:4px;height:22px;border-radius:2px;background:#3d444b}
+  #handle .txt{font-size:11px;color:#5c646d;letter-spacing:3px}
+  #hud.on #handle .bar{background:#6f7a85}
+
+  .big{display:flex;align-items:flex-end;gap:9px;margin:6px 0 2px}
+  #len{font-size:46px;font-weight:200;line-height:.9;font-variant-numeric:tabular-nums;color:#dfe6ee}
+  .bigunit{font-size:11px;color:#5a616a;padding-bottom:6px}
+  #state{margin-left:auto;font-size:11.5px;padding:4px 9px;border-radius:3px;background:#191c20;color:#7f878f}
+
+  #meter{height:5px;background:#15181c;border-radius:3px;overflow:hidden;margin:12px 0 10px}
+  #meterFill{height:100%;width:0%;background:#3f4750;transition:width .05s linear}
+
+  .kv{display:flex;justify-content:space-between;font-size:11.5px;line-height:2.1;color:#606770;
+      font-family:ui-monospace,SFMono-Regular,monospace}
+  .kv span:last-child{color:#9aa3ad}
+
+  .ctl{margin-top:12px}
+  .ctl .lb{display:flex;justify-content:space-between;font-size:11.5px;color:#606770;margin-bottom:2px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;outline:none}
+  input[type=range]::-webkit-slider-runnable-track{height:3px;background:#22262b;border-radius:2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#aeb6c0;margin-top:-8.5px;cursor:pointer}
+
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+  button.act{
+    background:#141619;color:#aab2bd;border:1px solid #23262b;border-radius:4px;
+    padding:11px;font-size:12.5px;font-family:inherit;min-height:40px;cursor:pointer;transition:.16s;
+  }
+  button.act:hover{background:#1d2227;color:#dfe6ee}
+
+  .sw{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .swd{width:30px;height:30px;min-height:0;border-radius:50%;border:1px solid #2b3036;padding:0;cursor:pointer}
+  .swd.on{outline:2px solid #8fd0b8;outline-offset:1px}
+  #cpick{width:36px;height:30px;border:1px solid #2b3036;background:#141619;border-radius:4px;padding:0;cursor:pointer}
+
+  /* 收起时的拉出钮 */
+  #pull{
+    position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:9;
+    width:26px;height:74px;border:1px solid #23262b;border-right:none;border-radius:5px 0 0 5px;
+    background:rgba(12,14,17,.9);color:#5c646d;font-size:11px;
+    writing-mode:vertical-rl;letter-spacing:4px;cursor:pointer;font-family:inherit;
+  }
+  #hud.on ~ #pull{display:none}
+.ver{font-size:10.5px;letter-spacing:2px;color:#3c434c;margin-top:10px}
+  .ver{font-size:10px;letter-spacing:2px;color:#404750;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+<div id="tip">等待呼吸</div>
+<div id="keyhint">P 面板 · F 全屏 · 空格（按住）模拟呼气</div>
+<button id="musBtn" aria-label="环境音乐">♪</button>
+<button id="aboutBtn">关于</button>
+<button id="pull">设置</button>
+
+<div id="hud">
+  <div id="handle"><div class="bar"></div><div class="txt">设置</div></div>
+
+  <div class="big">
+    <div id="len">0.0</div>
+    <div class="bigunit">秒 / 本次呼气</div>
+    <div id="state">待机</div>
+  </div>
+
+  <div id="meter"><div id="meterFill"></div></div>
+
+  <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
+  <div class="kv"><span>已织 / 目标</span><span id="dCnt">0 / 300</span></div>
+  <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
+  <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
+  <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
+  <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
+  <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
+
+  <div class="ctl">
+    <div class="lb"><span>目标呼气时长</span><b id="vT">3.0 s</b></div>
+    <input type="range" id="sT" min="2" max="12" step="0.5" value="3">
+    <div class="note">一次呼气要持续这么久才算有效；低于它的 45% 不计入，也不清零。</div>
+  </div>
+
+  <div class="ctl">
+    <div class="lb"><span>目标次数</span><b id="vG">300 次</b></div>
+    <input type="range" id="sG" min="50" max="1000" step="10" value="300">
+    <div class="note">这朵花要多少次有效呼气才长成，越大越慢；进度只增不减。</div>
+  </div>
+
+  <div class="ctl">
+    <div class="lb"><span>背景色</span><b id="vBg">墨黑</b></div>
+    <div class="sw">
+      <button class="swd on" data-bg="10,11,13" data-name="墨黑" style="background:#0a0b0d"></button>
+      <button class="swd" data-bg="16,24,38" data-name="夜蓝" style="background:#101826"></button>
+      <button class="swd" data-bg="238,234,226" data-name="月白" style="background:#eeeae2"></button>
+      <button class="swd" data-bg="246,214,222" data-name="藕粉" style="background:#f6d6de"></button>
+      <button class="swd" data-bg="206,226,214" data-name="浅青" style="background:#cee2d6"></button>
+      <button class="swd" data-bg="232,220,196" data-name="米黄" style="background:#e8dcc4"></button>
+      <input type="color" id="cpick" value="#0a0b0d">
+    </div>
+    <div class="note">底色一换丝线自动反色：黑底奶白丝，浅底绯色丝。</div>
+  </div>
+
+  <div class="ctl">
+    <div class="lb"><span>绒花样式</span><b id="vF">重瓣·白</b></div>
+    <div class="sw">
+      <button class="fchip on" data-f="0">重瓣·白</button>
+      <button class="fchip" data-f="1">单瓣·藕</button>
+      <button class="fchip" data-f="2">菊·金</button>
+      <button class="fchip" data-f="3">牡丹·绯</button>
+    </div>
+    <div class="note">只换花的样子：瓣数、层数、瓣形宽窄，呼吸规则与进度不变，随时可换。</div>
+  </div>
+
+  <div class="ctl">
+    <div class="lb"><span>灵敏度</span><b id="vK">5.0</b></div>
+    <input type="range" id="sK" min="1.5" max="12" step="0.5" value="5">
+    <div class="note">触发线 = 当前环境的“嘶”声底噪 × 倍数。吹不亮就往左，风吹草动就亮就往右。</div>
+  </div>
+
+  <div class="ctl">
+    <div class="lb"><span>治愈音景</span><b id="vM">55%</b></div>
+    <div class="sw">
+      <button class="schip on" data-s="pad">呼吸垫</button>
+      <button class="schip" data-s="stream">溪流</button>
+      <button class="schip" data-s="bowl">颂钵</button>
+      <button class="schip" data-s="wind">风</button>
+    </div>
+    <input type="range" id="sM" min="0" max="100" step="5" value="55">
+    <div class="note">四种音景都由程序实时合成，不带音频文件，只占 60–500 Hz，把 700–6000 Hz 让给吹气的嘶声，所以不抢麦克风。外放把音量压到一半以下，戴耳机最稳。</div>
+  </div>
+
+  <div class="btns">
+    <button class="act" id="bImg">导入图片</button>
+    <button class="act" id="bImgOff">移除图片</button>
+  </div>
+
+  <div class="btns">
+    <button class="act" id="bCal">重新标定</button>
+    <button class="act" id="bStart">重新开始</button>
+  </div>
+
+  <div class="btns">
+    <button class="act" id="bFs" style="grid-column:1 / span 2">全屏</button>
+  </div>
+
+  <input type="file" id="fi" accept="image/*" style="display:none">
+</div>
+
+<div id="about">
+  <div class="inner">
+    <h2>关于《吹绒》</h2>
+    <p>现在的日子是往上挤的。越用力越像把石头投进深井，回声越来越小——很多人不是不努力，是长期觉得“再使劲也没用”。这种无力不是懒，是身体在替我们喊停。</p>
+    <p>深呼吸是身体最先会的自救。这件作品把它做成看得见的东西：不点、不划、不按，唯一能做的只是长长地呼出一口气。</p>
+    <p>一口气织一根绒条，一朵花要几百次这样的呼吸。绒花本是丝做的假花：不结果，不开败，抵的是人对“长久”的那点心思。</p>
+    <p>所以它不教你放松，也不催你完成。它只是想说：那些看起来什么都没产出的时刻，加起来也能长出一件东西。</p>
+    <div class="sign">—— 给所有还在撑着的人</div>
+    <div class="close">点任意处关闭</div>
+  </div>
+</div>
+
+<div id="gate">
+  <h1>吹绒</h1>
+  <div class="ver">v3 · 四种花型 · 四种音景 · 2026.12</div>
+  <p>
+    日子是往上挤的，很多人越用力越觉得无力。<br>
+    深呼吸是身体最先会的自救。<br>
+    这只作品只有一个输入：你的呼气——不点、不划。<br>
+    靠近笔记本上方的麦克风（或耳机麦），长长地吐气，<br>
+    一口气织一根绒条，最后长成一朵不会开败的绒花。
+  </p>
+  <div class="micwrap" id="gateMic"></div>
+  <button id="go">允许麦克风</button>
+  <p id="gateMsg"></p>
+  <button id="gateAbout" style="background:transparent;border:none;color:#4a525b;font-size:11.5px;letter-spacing:3px;font-family:inherit;text-decoration:underline;text-underline-offset:6px;text-decoration-color:#2a2f35;cursor:pointer;padding:6px 10px">创意说明</button>
+</div>
+
+<script>
+(function(){
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d', { alpha:false });
+  const hudEl = document.getElementById('hud');
+  const tipEl = document.getElementById('tip');
+  const meterFill = document.getElementById('meterFill');
+  const lenEl = document.getElementById('len');
+  const stateEl = document.getElementById('state');
+
+  // 笔记本麦克风提示图
+  const MIC_SVG = '<svg viewBox="0 0 320 170" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    + '<g stroke="#2f363d" stroke-width="1.4" stroke-linejoin="round">'
+    + '<rect x="96" y="26" width="128" height="86" rx="7"/>'
+    + '<path d="M62 132 h196 l-14 14 h-168 z"/>'
+    + '</g>'
+    + '<g fill="#465059">'
+    + '<circle cx="160" cy="32" r="2.2"/><circle cx="172" cy="32" r="2.2"/>'
+    + '<circle cx="184" cy="32" r="2.2"/><circle cx="148" cy="32" r="2.2"/>'
+    + '</g>'
+    + '<g stroke="#465059" stroke-width="1.1" stroke-linecap="round" class="air">'
+    + '<path d="M148 18 C 140 6 132 4 124 2"/>'
+    + '<path d="M160 16 C 158 4 156 2 154 0"/>'
+    + '<path d="M172 18 C 180 6 188 4 196 2"/>'
+    + '</g>'
+    + '<circle cx="160" cy="32" r="9" stroke="#8fd0b8" stroke-width="1" class="micpulse"/>'
+    + '</svg>';
+  document.getElementById('gateMic').innerHTML = MIC_SVG;
+
+  let TARGET = 3.0;
+  let GOAL = 300;
+  let woven = 0;
+  let thumbCv = null, thumbUrl = '';
+  let doneAt = 0;
+  const N_LINE = 720;   // 电脑端线可以多一点
+  const N_PART = 460;
+
+  let S = { c:0.30, groups:0, len:0, total:0, raw:0, list:[], blowing:false, started:false, manualHold:false };
+  let audioOK = false, manual = false, kMul = 5.0;
+  let floorRms = 0.0020, thr = 0.0100;
+  let calibN = 0;
+
+  // ---------- 四种绒花 ----------
+  const FLOWERS = [
+    { name:'重瓣·白', PER:5,  whorls:4, M:13, wide:0.30, pexp:0.72, sMax:0.95, silkD:[238,228,210], silkL:[182,74,84]  },
+    { name:'单瓣·藕', PER:5,  whorls:1, M:11, wide:0.36, pexp:0.82, sMax:0.92, silkD:[244,216,222], silkL:[188,98,112]  },
+    { name:'菊·金',   PER:12, whorls:2, M:9,  wide:0.20, pexp:0.58, sMax:1.00, silkD:[240,214,150], silkL:[150,104,44]  },
+    { name:'牡丹·绯', PER:6,  whorls:5, M:14, wide:0.42, pexp:0.86, sMax:0.90, silkD:[246,206,200], silkL:[172,58,66]   }
+  ];
+  let flower = FLOWERS[0];
+  let sound = 'pad';
+
+  // ---------- 环境音乐 + 抗串音检测 ----------
+  let musicOn = true, musicBus = null, musicVol = 0.55, musicWarmUntil = 0;
+  let freqData = null, hiR = 0, loR = 0, floorHi = 0.0015, thrHi = 0.02, seedHi = true;
+
+  let layerGain = null, layerNodes = [], bowlTimer = null;
+
+  function stopLayer(){
+    if(bowlTimer){ clearInterval(bowlTimer); bowlTimer = null; }
+    layerNodes.forEach(function(n){ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+    layerNodes = [];
+    if(layerGain){ try{ layerGain.disconnect(); }catch(e){} layerGain = null; }
+  }
+
+  function buildLayer(){
+    stopLayer();
+    if(!ac || !musicBus) return;
+    const g = ac.createGain(); g.gain.value = 1; g.connect(musicBus);
+    layerGain = g;
+
+    function air(freq, q, amp, lfoHz, depth){
+      const b = ac.createBuffer(1, Math.floor(ac.sampleRate*4), ac.sampleRate);
+      const d = b.getChannelData(0); let last = 0;
+      for(let i=0;i<d.length;i++){ last = last*0.96 + (Math.random()*2-1)*0.04; d[i] = last*3; }
+      const src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      const gg = ac.createGain(); gg.gain.value = amp*0.55;
+      const lfo = ac.createOscillator(); lfo.frequency.value = lfoHz;
+      const lg = ac.createGain(); lg.gain.value = amp*0.45*depth;
+      lfo.connect(lg); lg.connect(gg.gain);
+      src.connect(f); f.connect(gg); gg.connect(g);
+      src.start(); lfo.start();
+      layerNodes.push(src, lfo);
+    }
+
+    function tone(freq, amp){
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+      const gg = ac.createGain(); gg.gain.value = amp;
+      const f = ac.createOscillator(); f.frequency.value = 0.05 + Math.random()*0.03;
+      const fg = ac.createGain(); fg.gain.value = amp*0.5;
+      f.connect(fg); fg.connect(gg.gain);
+      o.connect(gg); gg.connect(g);
+      o.start(); f.start();
+      layerNodes.push(o, f);
+    }
+
+    if(sound === 'stream'){
+      air(520, 0.7, 0.22, 0.23, 0.55);
+      air(180, 1.5, 0.10, 0.13, 0.5);
+      tone(72, 0.05); tone(110, 0.028);
+    } else if(sound === 'bowl'){
+      tone(110, 0.06); tone(165, 0.032);
+      var strike = function(){
+        if(!ac || !layerGain) return;
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 232;
+        const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = 348;
+        const e = ac.createGain();
+        e.gain.setValueAtTime(0.0001, ac.currentTime);
+        e.gain.exponentialRampToValueAtTime(0.14, ac.currentTime + 0.08);
+        e.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 7);
+        o.connect(e); o2.connect(e); e.connect(layerGain);
+        o.start(); o2.start();
+        o.stop(ac.currentTime + 7.4); o2.stop(ac.currentTime + 7.4);
+      };
+      strike();
+      bowlTimer = setInterval(strike, 13000);
+    } else if(sound === 'wind'){
+      air(240, 0.6, 0.24, 0.055, 0.75);
+      air(420, 1.1, 0.10, 0.11, 0.5);
+      tone(66, 0.04);
+    } else {
+      air(300, 0.9, 0.18, 0.09, 0.6);
+      tone(98, 0.09); tone(146.8, 0.048);
+    }
+  }
+
+  function setMusic(on){
+    if(!ac) return;
+    if(!musicBus){
+      musicBus = ac.createGain();
+      musicBus.gain.value = 0;
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.7;
+      musicBus.connect(lp); lp.connect(ac.destination);
+    }
+    if(on && !layerGain) buildLayer();
+    musicOn = on;
+    const target = on ? 0.30*musicVol : 0;
+    musicBus.gain.cancelScheduledValues(ac.currentTime);
+    musicBus.gain.linearRampToValueAtTime(target, ac.currentTime + (on ? 2.6 : 0.8));
+    document.getElementById('musBtn').classList.toggle('on', on);
+    if(on){ musicWarmUntil = performance.now() + 2200; seedHi = true; }
+    floorHi = 0.0015; floorRms = 0.0008; calibN = 0;
+  }
+
+  function readBands(){
+    if(!analyser || !freqData) return;
+    analyser.getByteFrequencyData(freqData);
+    const binHz = ac.sampleRate / analyser.fftSize;
+    let hi = 0, hic = 0, lo = 0, loc = 0;
+    for(let i=0;i<freqData.length;i++){
+      const f = i*binHz, v = freqData[i]/255;
+      if(f >= 700 && f <= 6000){ hi += v*v; hic++; }
+      else if(f >= 60 && f < 600){ lo += v*v; loc++; }
+    }
+    hiR = Math.sqrt(hi/(hic||1));
+    loR = Math.sqrt(lo/(loc||1));
+    // 预热结束后先用当前环境的一帧做种子，避免底噪从 0 慢慢爬升时的误触发
+    if(seedHi && performance.now() > musicWarmUntil){ floorHi = hiR; seedHi = false; }
+    floorHi = Math.min(hiR, floorHi*1.02 + 0.0004);
+    thrHi = Math.max(floorHi*(0.8 + 0.16*kMul) + 0.003, 0.004);
+  }
+
+  // ---------- 尺寸 ----------
+  let W=0, H=0;
+  function viewW(){
+    return hudEl.classList.contains('on') ? Math.max(320, W - 348) : W;
+  }
+  function resize(){
+    W = Math.round(window.innerWidth);
+    H = Math.round(window.innerHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle = 'rgb(' + bgR + ',' + bgG + ',' + bgB + ')'; ctx.fillRect(0,0,W,H);
+  }
+  window.addEventListener('resize', resize);
+
+  // ---------- 音频 ----------
+  let ac=null, analyser=null, buf=null;
+  let aboveT=0, belowT=0, blowStart=0, idleSinceEnd=0, shortUntil=0;
+
+  async function initAudio(){
+    const msg = document.getElementById('gateMsg');
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      msg.textContent = '当前环境不允许取麦克风，已切换为按住鼠标模拟呼气。';
+      manual = true;
+      document.getElementById('dSrc').textContent = '按住鼠标 / --';
+      return;
+    }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 }
+      });
+      if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if(ac.state === 'suspended') await ac.resume();
+      const src = ac.createMediaStreamSource(stream);
+      analyser = ac.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.25;
+      src.connect(analyser);
+      buf = new Float32Array(analyser.fftSize);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      audioOK = true;
+      document.getElementById('dSrc').textContent = '麦克风';
+    }catch(err){
+      manual = true;
+      msg.textContent = '麦克风权限未通过（' + (err && err.name ? err.name : '未知') + '），已切换为按住鼠标。';
+      document.getElementById('dSrc').textContent = '按住鼠标';
+    }
+  }
+
+  function readRms(){
+    if(!analyser) return 0;
+    analyser.getFloatTimeDomainData(buf);
+    let sum=0;
+    for(let i=0;i<buf.length;i++) sum += buf[i]*buf[i];
+    return Math.sqrt(sum / buf.length);
+  }
+
+  // ---------- 判定 ----------
+  function analyze(dt, now){
+    const rms = readRms();
+    document.getElementById('dRms').textContent = rms.toFixed(6);
+    readBands();
+
+    let on;
+    if(manual){
+      on = S.manualHold;
+    } else if(musicOn && audioOK){
+      on = now > musicWarmUntil && hiR > thrHi;
+    } else {
+      on = rms > thr;
+    }
+
+    if(on){
+      belowT = 0; aboveT += dt;
+      if(!S.blowing && aboveT > 0.30){
+        S.blowing = true; blowStart = now;
+        tipEl.style.opacity = 0;
+      }
+    } else {
+      aboveT = 0; belowT += dt;
+      if(S.blowing && belowT > 0.55){
+        S.blowing = false;
+        const len = (now - blowStart)/1000;
+        S.len = len; S.raw++;
+        if(len >= TARGET*0.45){
+          woven++;
+          S.list.push(len);
+          if(S.list.length > 5) S.list.shift();
+          scheduleSave();
+          if(woven >= GOAL && !doneAt){
+            doneAt = now;
+            tipEl.textContent = '花成了';
+            tipEl.style.opacity = 0.55;
+          }
+        } else {
+          shortUntil = now + 1800;
+        }
+        document.getElementById('dCnt').textContent = woven + ' / ' + GOAL;
+        computeStability();
+        idleSinceEnd = now;
+        if(S.list.length === 0 && !manual && kMul > 1.5){
+          kMul = Math.max(1.5, kMul - 0.5);
+          document.getElementById('sK').value = kMul;
+          document.getElementById('vK').textContent = kMul.toFixed(1);
+          recomputeThr();
+        }
+      }
+    }
+
+    if(S.blowing){
+      const cur = (now - blowStart)/1000;
+      S.len = cur;
+      lenEl.textContent = cur.toFixed(1);
+      stateEl.textContent = '呼气中';
+      stateEl.style.color = '#8fd0b8';
+    } else {
+      lenEl.textContent = S.len.toFixed(1);
+      if(now < shortUntil){
+        stateEl.textContent = '太短，未计入';
+        stateEl.style.color = '#d99a7a';
+      } else {
+        stateEl.textContent = S.raw ? '静默' : (S.started ? '等你呼气' : '待机');
+        stateEl.style.color = '#7f878f';
+      }
+    }
+
+    if(!S.blowing){
+      calibN++;
+      const rate = calibN < 90 ? 0.06 : 0.01;
+      floorRms = floorRms * (1-rate) + rms * rate;
+      recomputeThr();
+    }
+
+    const lvl = musicOn ? (hiR / (thrHi*2.2 + 1e-9)) : (rms / (thr*2.6 + 1e-9));
+    meterFill.style.width = Math.min(100, lvl*100) + '%';
+    meterFill.style.background = on ? '#8fd0b8' : '#3f4750';
+
+    if(S.started && !S.blowing && S.list.length === 0 && (now - idleSinceEnd) > 12000){
+      tipEl.textContent = '凑近一点，慢慢吹';
+      tipEl.style.opacity = 0.5;
+    }
+  }
+
+  function recomputeThr(){
+    thr = Math.max(floorRms * kMul, 0.0008);
+    document.getElementById('dThr').textContent = musicOn
+      ? '气流带 ' + floorHi.toFixed(4) + ' / ' + thrHi.toFixed(4)
+      : floorRms.toFixed(5) + ' / ' + thr.toFixed(5);
+  }
+
+  function computeStability(){
+    if(S.list.length < 2){ S.c = 0.30; return; }
+    let dev = 0;
+    for(const l of S.list) dev += Math.abs(l - TARGET)/TARGET;
+    dev /= S.list.length;
+    const st = Math.max(0, Math.min(1, 1 - dev));
+    S.c = 0.30 + 0.70*st;
+    document.getElementById('dS').textContent = st.toFixed(2) + ' / ' + S.c.toFixed(2);
+  }
+
+  // ---------- 背景色 ----------
+  let bgR = 10, bgG = 11, bgB = 13, bgLum = 11;
+
+  function applyBg(){
+    bgLum = 0.2126*bgR + 0.7152*bgG + 0.0722*bgB;
+    const dark = bgLum < 118;
+    if(rawPal){
+      const n3 = N_LINE*3;
+      const arr = new Array(n3);
+      let ar=0, ag=0, ab=0;
+      for(let k=0;k<n3;k++){
+        let r = rawPal[k*3], g = rawPal[k*3+1], b = rawPal[k*3+2];
+        const lum = 0.2126*r + 0.7152*g + 0.0722*b;
+        if(dark && lum < 120){
+          const t = Math.min(0.80, (120 - lum)/120 * 0.85);
+          r = r + (236 - r)*t; g = g + (240 - g)*t; b = b + (244 - b)*t;
+        } else if(!dark && lum > 128){
+          const t = Math.min(0.80, (lum - 128)/127 * 0.85);
+          r = r*(1-t); g = g*(1-t); b = b*(1-t);
+        }
+        arr[k] = 'rgb(' + ((r>>2)<<2) + ',' + ((g>>2)<<2) + ',' + ((b>>2)<<2) + ')';
+        ar += r; ag += g; ab += b;
+      }
+      palette = arr;
+      avgColor = [Math.round(ar/n3), Math.round(ag/n3), Math.round(ab/n3)];
+    }
+    if(W){ ctx.fillStyle = 'rgb(' + bgR + ',' + bgG + ',' + bgB + ')'; ctx.fillRect(0,0,W,H); }
+  }
+
+  function setBg(r,g,b,label){
+    bgR = r; bgG = g; bgB = b;
+    document.getElementById('vBg').textContent = label || ('#' + [r,g,b].map(v=>v.toString(16).padStart(2,'0')).join(''));
+    applyBg();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.swd'), el=>{
+    el.addEventListener('click', ()=>{
+      Array.prototype.forEach.call(document.querySelectorAll('.swd'), x=>x.classList.remove('on'));
+      el.classList.add('on');
+      const p = el.dataset.bg.split(',').map(Number);
+      setBg(p[0], p[1], p[2], el.dataset.name);
+    });
+  });
+
+  document.getElementById('cpick').addEventListener('input', e=>{
+    const v = e.target.value;
+    Array.prototype.forEach.call(document.querySelectorAll('.swd'), x=>x.classList.remove('on'));
+    setBg(parseInt(v.substr(1,2),16), parseInt(v.substr(3,2),16), parseInt(v.substr(5,2),16), '自定义');
+  });
+
+  // ---------- 图片染色 ----------
+  let rawPal = null, palette = null, avgColor = [150,210,220];
+
+  function buildPalette(imageData, size){
+    const px = imageData.data;
+    const n3 = N_LINE*3;
+    rawPal = new Uint8ClampedArray(n3*3);
+    for(let i=0;i<N_LINE;i++){
+      const a0 = i/N_LINE*Math.PI*2;
+      for(let b=0;b<3;b++){
+        const rr = 0.18 + b*0.41;
+        const sx = Math.min(size-1, Math.max(0, Math.round((0.5 + Math.cos(a0)*0.5*rr)*(size-1))));
+        const sy = Math.min(size-1, Math.max(0, Math.round((0.5 + Math.sin(a0)*0.5*rr)*(size-1))));
+        const o = (sy*size + sx)*4;
+        const k = (i*3+b)*3;
+        rawPal[k] = px[o]; rawPal[k+1] = px[o+1]; rawPal[k+2] = px[o+2];
+      }
+    }
+    applyBg();
+  }
+
+  document.getElementById('bImg').addEventListener('click', ()=>{
+    document.getElementById('fi').click();
+  });
+
+  function makeThumb(im, SZ){
+    const off = document.createElement('canvas');
+    off.width = SZ; off.height = SZ;
+    const oc = off.getContext('2d');
+    const side = Math.min(im.width, im.height);
+    oc.drawImage(im, (im.width-side)/2, (im.height-side)/2, side, side, 0, 0, SZ, SZ);
+    thumbCv = off;
+    buildPalette(oc.getImageData(0,0,SZ,SZ), SZ);
+  }
+
+  document.getElementById('fi').addEventListener('change', e=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = ()=>{
+      try{
+        makeThumb(im, 160);
+        thumbUrl = thumbCv.toDataURL('image/jpeg', 0.55);
+        saveProgress();
+        document.getElementById('dImg').textContent = '已织入';
+      }catch(err){
+        document.getElementById('dImg').textContent = '读取失败';
+      }
+      URL.revokeObjectURL(url);
+    };
+    im.onerror = ()=>{
+      document.getElementById('dImg').textContent = '读取失败';
+      URL.revokeObjectURL(url);
+    };
+    im.src = url;
+    e.target.value = '';
+  });
+
+  document.getElementById('bImgOff').addEventListener('click', ()=>{
+    palette = null; rawPal = null; thumbCv = null; thumbUrl = '';
+    avgColor = [150,210,220];
+    document.getElementById('dImg').textContent = '未导入';
+    applyBg();
+    saveProgress();
+  });
+
+  // ---------- 进度保存 ----------
+  const LS_KEY = 'xi_ronghua_desktop_v1';
+  let saveTimer = 0;
+
+  function saveProgress(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({ goal: GOAL, woven: woven, target: TARGET, thumb: thumbUrl,
+        flower: FLOWERS.indexOf(flower), sound: sound, vol: musicVol }));
+    }catch(err){}
+  }
+  function scheduleSave(){
+    if(saveTimer) return;
+    saveTimer = setTimeout(()=>{ saveTimer = 0; saveProgress(); }, 1000);
+  }
+  function goalText(minutes){
+    const m = Math.round(minutes);
+    return GOAL + ' 次 · 约 ' + (m >= 90 ? (m/60).toFixed(1) + ' 小时' : m + ' 分钟');
+  }
+  function refreshGoalLabel(){
+    document.getElementById('vG').textContent = goalText(GOAL*(TARGET+3)/60);
+    document.getElementById('dCnt').textContent = woven + ' / ' + GOAL;
+  }
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      const o = JSON.parse(raw);
+      if(o.goal){ GOAL = o.goal; document.getElementById('sG').value = GOAL; }
+      if(o.target){ TARGET = o.target; document.getElementById('sT').value = TARGET;
+        document.getElementById('vT').textContent = TARGET.toFixed(1) + ' s'; }
+      if(typeof o.woven === 'number') woven = o.woven;
+      if(typeof o.flower === 'number' && FLOWERS[o.flower]){
+        flower = FLOWERS[o.flower];
+        document.getElementById('vF').textContent = flower.name;
+        Array.prototype.forEach.call(document.querySelectorAll('.fchip'), function(x){
+          x.classList.toggle('on', +x.dataset.f === o.flower);
+        });
+      }
+      if(o.sound){
+        sound = o.sound;
+        Array.prototype.forEach.call(document.querySelectorAll('.schip'), function(x){
+          x.classList.toggle('on', x.dataset.s === o.sound);
+        });
+      }
+      if(typeof o.vol === 'number'){
+        musicVol = o.vol;
+        document.getElementById('sM').value = Math.round(musicVol*100);
+        document.getElementById('vM').textContent = Math.round(musicVol*100) + '%';
+      }
+      if(o.thumb){
+        thumbUrl = o.thumb;
+        const im = new Image();
+        im.onload = ()=>{ try{ makeThumb(im, 160); document.getElementById('dImg').textContent = '已织入'; }catch(err){} };
+        im.src = o.thumb;
+      }
+    }catch(err){}
+  }
+
+  // ---------- 粒子 ----------
+  const parts = [];
+  for(let i=0;i<N_PART;i++){
+    parts.push({ a:Math.random()*Math.PI*2, r:Math.random(), s:0.00008+Math.random()*0.0002, v:0.2+Math.random()*0.8 });
+  }
+
+  let prevWoven = 0, lastStripAt = -9999, trem = 0;
+  let palSrc = null, palN = null;
+
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function rnd(i,j){ const s = Math.sin(i*12.9898 + j*78.233)*43758.5453; return s - Math.floor(s); }
+  function mix(c,k){ return Math.round(c + (255 - c)*k); }
+
+  function palNums(){
+    if(!palette) return null;
+    if(palSrc === palette) return palN;
+    palN = new Array(N_LINE*3);
+    for(let i=0;i<N_LINE*3;i++){
+      const s = palette[i];
+      const n = s.slice(s.indexOf('(')+1, s.length-1).split(',');
+      palN[i] = [+n[0], +n[1], +n[2]];
+    }
+    palSrc = palette;
+    return palN;
+  }
+
+  // 一串点连成平滑闭合路径（二次曲线穿过中点）
+  function smoothPath(pts, close){
+    const p = new Path2D();
+    p.moveTo(pts[0][0], pts[0][1]);
+    const n = pts.length;
+    for(let i=1;i<n;i++){
+      const a = pts[i], b = pts[(i+1)%n];
+      if(i === n-1 && !close){ p.lineTo(a[0], a[1]); break; }
+      p.quadraticCurveTo(a[0], a[1], (a[0]+b[0])/2, (a[1]+b[1])/2);
+    }
+    if(close) p.closePath();
+    return p;
+  }
+
+  function render(t){
+    if(!W) return;
+    const dark = bgLum < 118;
+
+    // 留一点残影：绒面要柔，但线条不能糊
+    ctx.fillStyle = 'rgba(' + bgR + ',' + bgG + ',' + bgB + ',0.20)';
+    ctx.fillRect(0,0,W,H);
+
+    if(woven !== prevWoven){ prevWoven = woven; lastStripAt = t; }
+
+    const PN = palNums();
+    const vw = viewW();
+    const cx = vw/2, cy = H*0.455;
+    const Rmax = Math.min(vw*0.36, cy*0.80);
+    const p = Math.min(1, woven/GOAL);
+    const grow = S.blowing ? Math.min(1, S.len/TARGET) : 0;
+
+    // 绒花极轻：一口气就能让它颤起来，音量直接驱动颤动
+    const vol = Math.min(1, readRmsCache/Math.max(thr, 0.0006));
+    trem += ((S.blowing ? vol : 0.10) - trem)*0.10;
+
+    const R = Rmax*(0.74 + 0.26*p)*(1 + 0.045*grow);
+    const lw = Math.max(1, vw/640);
+    const silk = dark ? flower.silkD : flower.silkL;
+    const leafC = dark ? [124,152,126] : [98,122,96];
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const petalPaths = [];
+
+    // ---- 单片绒瓣：底窄、腰宽、尖端打尖，三层绒边 + 瓣身 + 绒条 + 铜丝骨 ----
+    function drawPetal(a, baseR, plen, Wt, col, op, sMax, pexp, phase, bone, stripK){
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const na = -sa, nb = ca;
+      const fxf = trem*R*(0.012 + 0.022*rnd(phase, 7));
+      const fxv = na*fxf*Math.sin(t/620 + phase*1.7), fyv = nb*fxf*Math.sin(t/620 + phase*1.7);
+      const swy = Math.sin(t/1100 + phase*0.9)*trem*R*0.010;
+      const sx2 = fxv + na*swy, sy2 = fyv + nb*swy;
+      const cc = function(al){ return 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + al + ')'; };
+      const prof = function(s){ s = clamp(s,0,1); return Math.pow(Math.sin(Math.PI*s), pexp); };
+      const pt = function(s, h){
+        const r = baseR + plen*s;
+        const hh = Wt*prof(s)*h;
+        const wf = Math.min(1, s*1.5);
+        return [cx + ca*r + na*hh + sx2*wf, cy + sa*r + nb*hh + sy2*wf];
+      };
+
+      const pts = [];
+      const N = 13;
+      for(let i=1;i<=N;i++) pts.push(pt(sMax*i/N, 1));
+      for(let i=N;i>=1;i--) pts.push(pt(sMax*i/N, -1));
+      const out = smoothPath(pts, true);
+      petalPaths.push(out);
+
+      // 绒边：两层宽虚影，就是“绒”那一圈毛茸茸的糊
+      // 绒边画在瓣内（clip 住），避免在外面留一圈灰描边
+      ctx.save();
+      ctx.clip(out);
+      ctx.strokeStyle = cc(op*0.055); ctx.lineWidth = lw*7.0; ctx.stroke(out);
+      ctx.strokeStyle = cc(op*0.095); ctx.lineWidth = lw*3.2; ctx.stroke(out);
+      ctx.restore();
+
+      // 瓣身：薄，从花心向外渐亮
+      const lg = ctx.createLinearGradient(cx + ca*baseR, cy + sa*baseR,
+                                          cx + ca*(baseR + plen), cy + sa*(baseR + plen));
+      lg.addColorStop(0,    cc(op*(dark?0.34:0.26)));
+      lg.addColorStop(0.60, cc(op*(dark?0.52:0.46)));
+      lg.addColorStop(1,    cc(op*(dark?0.30:0.24)));
+      ctx.fillStyle = lg;
+      ctx.fill(out);
+
+      // 绒条：一条条并排铺满瓣面，丝反光比瓣身亮
+      const hp = new Path2D();
+      for(let j=0;j<M;j++){
+        const u = (j/(M-1) - 0.5)*2*0.84;
+        const jl = (0.90 + (rnd(phase*5+3, j) - 0.5)*(0.24 - 0.16*S.c))*sMax;
+        const p0 = pt(0.03, u*0.30);
+        const p1 = pt(jl*0.55, u*0.85);
+        const p2 = pt(jl, u);
+        hp.moveTo(p0[0], p0[1]);
+        hp.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]);
+      }
+      const sk = (stripK === undefined ? 1 : stripK);
+      if(sk > 0){
+        ctx.strokeStyle = 'rgba(' + mix(col[0],0.34) + ',' + mix(col[1],0.34) + ',' + mix(col[2],0.34) + ',' + (op*(dark?0.15:0.11)*sk) + ')';
+        ctx.lineWidth = lw*0.45;
+        ctx.stroke(hp);
+      }
+
+      // 铜丝骨：一根暗的芯，从花心穿过瓣轴（以铜为骨）
+      if(bone){
+        ctx.globalAlpha = op*0.13;
+        ctx.lineWidth = lw*0.9;
+        ctx.strokeStyle = dark ? 'rgb(200,160,98)' : 'rgb(152,106,58)';
+        ctx.beginPath();
+        ctx.moveTo(cx + ca*baseR, cy + sa*baseR);
+        ctx.quadraticCurveTo(cx + ca*(baseR + plen*0.55), cy + sa*(baseR + plen*0.55),
+                             cx + ca*(baseR + plen*sMax),   cy + sa*(baseR + plen*sMax));
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // 花心：一团暖光，呼得越用力越亮
+    const gcen = (PN && PN[Math.floor(N_LINE/2)*3]) ? PN[Math.floor(N_LINE/2)*3] : (dark ? [236,206,168] : [96,52,48]);
+    const glow = 0.5 + 0.5*Math.sin(t/9000*Math.PI*2);
+    const ga = (0.07 + 0.13*glow)*(0.6 + 0.5*Math.min(1, vol + 0.3));
+    const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, R*0.70);
+    grd.addColorStop(0, 'rgba(' + gcen[0] + ',' + gcen[1] + ',' + gcen[2] + ',' + Math.min(0.30, ga) + ')');
+    grd.addColorStop(1, 'rgba(' + gcen[0] + ',' + gcen[1] + ',' + gcen[2] + ',0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.70, 0, Math.PI*2); ctx.fill();
+
+    const M = flower.M;              // 每瓣几根绒条
+    const PER = flower.PER;          // 每层几瓣
+    const whorls = 1 + Math.round(p*(flower.whorls - 1));
+    const totalStrips = whorls*PER*M;
+    const fresh = (Math.floor(p*totalStrips) + 5) % totalStrips;
+
+    // 先垫三片叶：绒花是花加叶，叶片同时也压住花的下缘
+    if(!PN){
+      if(p > 0.18){
+        for(let li=0; li<2; li++){
+          const a = Math.PI*0.5 + (li*2-1)*0.50;
+          const leafK = flower.whorls <= 1 ? 0.62 : (flower.whorls <= 2 ? 0.82 : 1.0);
+          const len = R*(0.22 + 0.48*Math.min(1, p*1.6))*leafK;
+          drawPetal(a, R*0.075, len, len*0.13, leafC, dark?0.78:0.62, 1.0, 0.95, 40+li, false, 0.40);
+        }
+      }
+    }
+
+    // 花瓣：外层的先画，内层的压在上面
+    for(let w=whorls-1; w>=0; w--){
+      const oW = clamp((p - (0.02 + w*0.20))/0.26, 0, 1);
+      if(w > 0 && oW <= 0.004) continue;
+      const op = 0.30 + 0.70*oW;
+
+      const baseR = R*(0.06 + 0.090*w);
+      const plen  = R*(0.34 + 0.120*w)*(0.60 + 0.40*oW);
+      const wide  = flower.wide + 0.10*(1 - S.c);   // 打尖：呼得稳，瓣形就收；呼得乱，瓣就宽而毛
+      const Wt    = plen*wide;
+
+      for(let k=0;k<PER;k++){
+        const a = w*0.42 + k*Math.PI*2/PER - Math.PI/2;
+        let col = silk;
+        if(PN){
+          const uu = ((a/(Math.PI*2))%1 + 1)%1;
+          const idx = Math.min(N_LINE-1, Math.floor(uu*N_LINE));
+          col = PN[idx*3 + (w%3)];
+        }
+        drawPetal(a, baseR, plen, Wt, col, op, flower.sMax, flower.pexp, w*5+k, true);
+      }
+    }
+
+    // 绒面：一层极细的短绒，只落在花瓣里（绒花毛茸茸的质感就在这一层）
+    if(petalPaths.length){
+      const clipP = new Path2D();
+      for(let i=0;i<petalPaths.length;i++) clipP.addPath(petalPaths[i]);
+      const fcol = PN ? avgColor : silk;
+      ctx.save();
+      ctx.clip(clipP);
+      ctx.beginPath();
+      for(let i=0;i<960;i++){
+        const a = rnd(i,1)*Math.PI*2;
+        const rr = R*(0.02 + rnd(i,2)*1.05);
+        const l  = R*(0.006 + rnd(i,4)*0.020);
+        const ang = a + (rnd(i,5)-0.5)*1.2;
+        ctx.moveTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr);
+        ctx.lineTo(cx + Math.cos(ang)*(rr + l), cy + Math.sin(ang)*(rr + l));
+      }
+      ctx.strokeStyle = 'rgba(' + mix(fcol[0],0.5) + ',' + mix(fcol[1],0.5) + ',' + mix(fcol[2],0.5) + ',' + (dark?0.13:0.10) + ')';
+      ctx.lineWidth = lw*0.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 刚织进去的那一根：亮一下，让“又织了一根”看得见
+    if(t - lastStripAt < 1200 && woven > 0){
+      const wf = Math.min(whorls-1, Math.floor(p*whorls));
+      const kf = (fresh/M | 0) % PER;
+      const oW = clamp((p - (0.02 + wf*0.20))/0.26, 0, 1);
+      const baseR = R*(0.06 + 0.090*wf);
+      const plen = R*(0.34 + 0.120*wf)*(0.60 + 0.40*oW);
+      const a = wf*0.42 + kf*Math.PI*2/PER - Math.PI/2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const fade = 1 - (t - lastStripAt)/1200;
+      ctx.globalAlpha = 0.40*fade;
+      ctx.lineWidth = lw*1.2;
+      ctx.strokeStyle = dark ? 'rgb(255,249,236)' : 'rgb(52,34,28)';
+      ctx.beginPath();
+      ctx.moveTo(cx + ca*baseR, cy + sa*baseR);
+      ctx.quadraticCurveTo(cx + ca*(baseR + plen*0.55), cy + sa*(baseR + plen*0.55),
+                           cx + ca*(baseR + plen*0.95),   cy + sa*(baseR + plen*0.95));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // 花心底：先垫一块，别让背景的黑从花心透成洞
+    if(petalPaths.length){
+      const fillC = PN ? PN[Math.floor(N_LINE/2)*3] : silk;
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = 'rgb(' + fillC[0] + ',' + fillC[1] + ',' + fillC[2] + ')';
+      ctx.beginPath(); ctx.arc(cx, cy, R*0.11, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // 花蕊：一小团绒，堵住花心那个洞
+    const pomR = R*(0.035 + 0.030*p);
+    ctx.fillStyle = dark ? 'rgba(250,238,212,' + (0.20 + 0.16*p) + ')' : 'rgba(120,60,54,' + (0.20 + 0.14*p) + ')';
+    ctx.beginPath(); ctx.arc(cx, cy, pomR, 0, Math.PI*2); ctx.fill();
+
+    const staN = 30 + Math.round(14*p);
+    for(let i=0;i<staN;i++){
+      const a = i/staN*Math.PI*2 + 0.3 + rnd(i,9)*0.6;
+      const l = pomR*(1.1 + 1.9*rnd(i,3));
+      const wob = 0.5*trem*Math.sin(t/520 + i*1.3);
+      ctx.strokeStyle = dark ? 'rgba(252,240,214,' + (0.22 + 0.18*p) + ')' : 'rgba(112,58,52,' + (0.22 + 0.14*p) + ')';
+      ctx.lineWidth = lw*0.7;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a)*pomR*0.25, cy + Math.sin(a)*pomR*0.25);
+      ctx.lineTo(cx + Math.cos(a + wob)*l, cy + Math.sin(a + wob)*l);
+      ctx.stroke();
+    }
+
+    // 飘绒：呼一口气，绒毛就飘快一些
+    const vis = Math.round(N_PART*(0.30 + 0.50*p));
+    ctx.fillStyle = dark ? 'rgba(255,230,192,0.12)' : 'rgba(160,90,80,0.10)';
+    const sz = Math.max(1, lw*0.9);
+    ctx.beginPath();
+    for(let i=0;i<vis;i++){
+      const q = parts[i];
+      q.r += q.s*(1.2 + trem*3.2);
+      if(q.r > 1){ q.r = 0.15; q.a = Math.random()*Math.PI*2; }
+      const rr = R*(0.22 + q.r*1.15);
+      ctx.rect(cx + Math.cos(q.a + t*0.0002*q.v)*rr, cy + Math.sin(q.a + t*0.0002*q.v)*rr, sz, sz);
+    }
+    ctx.fill();
+
+    // 进度：还差多少，外沿一圈看得到
+    if(p > 0.004 && p < 1){
+      ctx.strokeStyle = dark ? 'rgba(150,210,220,0.15)' : 'rgba(96,64,72,0.10)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R*1.09, -Math.PI/2, -Math.PI/2 + Math.PI*2*p);
+      ctx.stroke();
+    }
+
+    // 花成之后：照片从花心里透出来
+    if(p >= 1 && thumbCv){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R*0.40, 0, Math.PI*2);
+      ctx.clip();
+      ctx.globalAlpha = 0.22;
+      ctx.drawImage(thumbCv, cx - R*0.40, cy - R*0.40, R*0.80, R*0.80);
+      ctx.restore();
+
+      if(doneAt){
+        const el2 = (t - doneAt)/1000;
+        if(el2 > 0 && el2 < 3.4){
+          ctx.globalAlpha = Math.max(0, 0.32*(1 - el2/3.4));
+          ctx.fillStyle = dark ? '#d7e9ef' : '#ffffff';
+          ctx.beginPath(); ctx.arc(cx, cy, R*0.92, 0, Math.PI*2); ctx.fill();
+        }
+      }
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  let readRmsCache = 0;
+
+  // ---------- 主循环 ----------
+  let last = performance.now(), acc=0, frames=0;
+  function loop(now){
+    const dt = Math.min(60, now - last);
+    last = now;
+    acc += dt; frames++;
+    if(acc >= 500){
+      fps = Math.round(frames*1000/acc); acc=0; frames=0;
+      document.getElementById('dSrc').textContent = (manual ? '按住鼠标' : '麦克风') + ' / ' + fps;
+    }
+    if(S.started){
+      readRmsCache = readRms();
+      analyze(dt, now);
+    }
+    render(now);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- 交互 ----------
+  cv.addEventListener('pointerdown', e=>{ if(manual){ S.manualHold = true; e.preventDefault(); } }, {passive:false});
+  cv.addEventListener('pointerup', ()=>{ if(manual) S.manualHold = false; });
+  cv.addEventListener('pointerleave', ()=>{ if(manual) S.manualHold = false; });
+
+  document.getElementById('sT').addEventListener('input', e=>{
+    TARGET = +e.target.value;
+    document.getElementById('vT').textContent = TARGET.toFixed(1) + ' s';
+    document.getElementById('dTgt').textContent = TARGET.toFixed(1) + ' s / ' + (TARGET*0.45).toFixed(1) + ' s';
+    refreshGoalLabel(); computeStability(); scheduleSave();
+  });
+
+  document.getElementById('sG').addEventListener('input', e=>{
+    GOAL = +e.target.value;
+    refreshGoalLabel(); scheduleSave();
+  });
+
+  document.getElementById('bStart').addEventListener('click', ()=>{
+    woven = 0; doneAt = 0;
+    S.list = []; S.c = 0.30; S.len = 0; S.raw = 0;
+    saveProgress(); refreshGoalLabel();
+    document.getElementById('dS').textContent = '0.00 / 0.30';
+    document.getElementById('dCnt').textContent = '0 / ' + GOAL;
+    tipEl.textContent = '缓慢吐气，织一根绒条';
+    tipEl.style.opacity = 0.4;
+  });
+
+  document.getElementById('sK').addEventListener('input', e=>{
+    kMul = +e.target.value;
+    document.getElementById('vK').textContent = kMul.toFixed(1);
+    recomputeThr();
+  });
+
+  document.getElementById('bCal').addEventListener('click', ()=>{
+    floorRms = 0.0020; calibN = 0; floorHi = 0.0015; seedHi = true; musicWarmUntil = performance.now() + 1400;
+    S.list = []; S.len = 0; S.c = 0.30; S.raw = 0; shortUntil = 0;
+    document.getElementById('dS').textContent = '0.00 / 0.30';
+    recomputeThr();
+    tipEl.textContent = '校准中，先别出声';
+    tipEl.style.opacity = 0.5;
+  });
+
+  // 面板开合
+  function togglePanel(force){
+    const on = (typeof force === 'boolean') ? force : !hudEl.classList.contains('on');
+    hudEl.classList.toggle('on', on);
+    document.getElementById('pull').style.display = on ? 'none' : 'block';
+  }
+  document.getElementById('handle').addEventListener('click', ()=>togglePanel(false));
+  document.getElementById('pull').addEventListener('click', ()=>togglePanel(true));
+
+  document.getElementById('musBtn').addEventListener('click', ()=>{ setMusic(!musicOn); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.fchip'), function(el){
+    el.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.fchip'), function(x){ x.classList.remove('on'); });
+      el.classList.add('on');
+      flower = FLOWERS[+el.dataset.f];
+      document.getElementById('vF').textContent = flower.name;
+      saveProgress();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.schip'), function(el){
+    el.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.schip'), function(x){ x.classList.remove('on'); });
+      el.classList.add('on');
+      sound = el.dataset.s;
+      if(musicBus) buildLayer();
+      saveProgress();
+    });
+  });
+
+  function openAbout(){ document.getElementById('about').classList.add('on'); }
+  document.getElementById('aboutBtn').addEventListener('click', openAbout);
+  document.getElementById('gateAbout').addEventListener('click', openAbout);
+  document.getElementById('about').addEventListener('click', function(){ document.getElementById('about').classList.remove('on'); });
+
+  document.getElementById('sM').addEventListener('input', e=>{
+    musicVol = +e.target.value/100;
+    document.getElementById('vM').textContent = e.target.value + '%';
+    if(musicOn && ac && musicBus){
+      musicBus.gain.cancelScheduledValues(ac.currentTime);
+      musicBus.gain.linearRampToValueAtTime(0.30*musicVol, ac.currentTime + 0.4);
+    }
+  });
+
+  document.getElementById('bFs').addEventListener('click', ()=>{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  });
+
+  document.addEventListener('keydown', e=>{
+    if(e.key === ' '){
+      e.preventDefault();
+      S.manualHold = true;
+      if(!manual){ manual = true; document.getElementById('dSrc').textContent = '空格模拟 / ' + fps; }
+      return;
+    }
+    if(e.key === 'p' || e.key === 'P'){ togglePanel(); }
+    if(e.key === 'f' || e.key === 'F'){
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+
+  document.addEventListener('keyup', e=>{
+    if(e.key === ' '){ S.manualHold = false; }
+  });
+
+  document.getElementById('go').addEventListener('click', async ()=>{
+    document.getElementById('gate').style.display = 'none';
+    loadProgress();
+    refreshGoalLabel();
+    document.getElementById('dTgt').textContent = TARGET.toFixed(1) + ' s / ' + (TARGET*0.45).toFixed(1) + ' s';
+    document.getElementById('sT').value = TARGET;
+    document.getElementById('vT').textContent = TARGET.toFixed(1) + ' s';
+    S.started = true;
+    idleSinceEnd = performance.now();
+    if(woven > 0 && woven < GOAL){
+      tipEl.textContent = '接着长'; tipEl.style.opacity = 0.45;
+    } else if(woven >= GOAL){
+      tipEl.textContent = '花成了'; tipEl.style.opacity = 0.4;
+    } else {
+      tipEl.textContent = '缓慢吐气，织一根绒条'; tipEl.style.opacity = 0.4;
+    }
+    await initAudio();
+    if(!manual) setMusic(musicOn);
+    if(manual) tipEl.textContent = '按住鼠标，模拟吐气';
+  });
+
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
