@@ -165,7 +165,9 @@
   .secH::after{content:'';flex:1;height:1px;background:#1b2127}
   /* 花旁的实时数据按钮 + 卡片 */
   #liveBtn{
-    position:fixed;left:calc(50% + 56px);transform:translateX(-50%);top:224px;z-index:6;
+    position:fixed;right:16px;top:74px;left:auto;z-index:6;
+    touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
     display:flex;align-items:center;gap:6px;padding:7px 10px;
     background:rgba(9,11,14,.55);border:1px solid #242b31;border-radius:15px;
     color:#5b646d;font-size:9.5px;letter-spacing:1.5px;font-family:inherit;
@@ -174,11 +176,11 @@
   }
   #liveBtn .dot{width:5px;height:5px;border-radius:50%;background:#2f383f;flex:none;transition:background .2s}
   #liveBtn.on{color:#9fd8c2;border-color:#31413b;background:rgba(9,11,14,.8)}
+  #liveBtn.dragging{cursor:grabbing;border-color:#3a444c;background:rgba(9,11,14,.9)}
   #liveBtn.on .dot{background:#8fd0b8}
   #livePanel{
-    position:fixed;left:calc(50% + 56px);top:auto;width:min(64vw,238px);z-index:6;
-    transform:translateX(-50%);
-    margin-bottom:10px;
+    position:fixed;right:16px;top:112px;left:auto;width:min(70vw,238px);z-index:6;
+    margin:0;
     background:rgba(6,8,10,.97);border:1px solid #262d33;border-radius:5px;
     max-height:0;overflow:hidden;opacity:0;pointer-events:none;
     transition:max-height .32s cubic-bezier(.22,.7,.3,1),opacity .2s;
@@ -364,7 +366,7 @@
   <div class="step"><b>01 · 打开麦克风</b><p>点启动页的「允许麦克风」，浏览器会弹权限，选允许。手机底部那排小孔（或顶部）就是麦克风，别用手指挡住。</p></div>
   <div class="step"><b>02 · 找对距离</b><p>离嘴约 10 厘米，斜着对麦克风吹。正对着猛吹容易喷麦，反而不好判定。</p></div>
   <div class="step"><b>03 · 吐一口长气</b><p>连续、均匀地吐 3 秒左右。这一口算一根绒条，几百根才长成一朵花。中途松开没关系，不计分也不清零。</p></div>
-  <div class="step"><b>04 · 调成自己的样子</b><p>点底部「设置」：目标呼气时长、目标次数、底色、绒花样式（重瓣·白 / 单瓣·藕 / 菊·金 / 牡丹·绯）、灵敏度、治愈音景，每项下面都有一句说明。</p></div>
+  <div class="step"><b>04 · 调成自己的样子</b><p>点底部「设置」：目标呼气时长、目标次数、底色、绒花样式（重瓣·白 / 单瓣·藕 / 菊·金 / 牡丹·绯）、灵敏度、治愈音景，每项下面都有一句说明。<br>右上角那个「实时数据」小按钮可以按住拖到任意位置（它不会挡住花），点一下展开数值、再点收起。</p></div>
   <div class="step"><b>05 · 吹不动怎么办</b><p>把「灵敏度」往左拉到 2–3；还可以关掉右上角的音符图标（点一下，图标变暗就是已关）——音景运行时麦克风会变钝，关掉更容易吹亮。还是不行就按住屏幕模拟吹气。想听声音时戴耳机最稳，外放音量压到一半以下。</p></div>
   <div class="close">点任意处关闭</div>
 </div>
@@ -1290,29 +1292,91 @@
 
   document.getElementById('handle').addEventListener('click', ()=>{
     hudEl.classList.toggle('on');
-    if(hudEl.classList.contains('on')) hudEl.scrollTop = 0;
+    if(hudEl.classList.contains('on')){
+      hudEl.scrollTop = 0;
+      const lp = document.getElementById('livePanel'), lb = document.getElementById('liveBtn');
+      if(lp) lp.classList.remove('on');
+      if(lb) lb.classList.remove('on');
+    }
   });
 
   const liveBtn = document.getElementById('liveBtn'), livePanel = document.getElementById('livePanel');
-  function placeBtn(){
-    const H = window.innerHeight, cy = H * 0.455;
-    const t = Math.min(Math.max(cy - 152, 224), Math.max(cy - 44, 224));
-    liveBtn.style.top = t + 'px';
+  const LIVE_KEY = 'xi_live_pos_v1';
+  function clampPos(x, y){
+    const r = liveBtn.getBoundingClientRect(), w = r.width || 86, h = r.height || 32;
+    const maxX = window.innerWidth - w - 8, maxY = window.innerHeight - h - 64;
+    return [Math.max(8, Math.min(x, maxX)), Math.max(56, Math.min(y, maxY))];
+  }
+  function applyPos(x, y){ liveBtn.style.left = x + 'px'; liveBtn.style.top = y + 'px'; liveBtn.style.right = 'auto'; }
+  function initPos(){
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem(LIVE_KEY)); } catch(e){ p = null; }
+    const r = liveBtn.getBoundingClientRect(), w = r.width || 86;
+    const def = [window.innerWidth - w - 16, 74];
+    const q = p && typeof p[0] === 'number' ? clampPos(p[0], p[1]) : def;
+    applyPos(q[0], q[1]);
+    if(livePanel.classList.contains('on')) placeLive();
   }
   function placeLive(){
-    placeBtn();
     const r = liveBtn.getBoundingClientRect();
-    livePanel.style.bottom = (window.innerHeight - r.top + 10) + 'px';
-    livePanel.style.maxHeight = Math.max(110, r.top - 30) + 'px';
+    const pw = Math.min(window.innerWidth * 0.70, 238);
+    let left = Math.max(8, Math.min(r.right - pw, window.innerWidth - pw - 8));
+    livePanel.style.width = pw + 'px';
+    livePanel.style.left = left + 'px';
+    livePanel.style.right = 'auto';
+    const below = window.innerHeight - r.bottom - 70;
+    const above = r.top - 56;
+    if(below >= 168 || below >= above){
+      livePanel.style.top = (r.bottom + 8) + 'px';
+      livePanel.style.bottom = 'auto';
+      livePanel.style.maxHeight = Math.max(120, below) + 'px';
+    } else {
+      livePanel.style.top = 'auto';
+      livePanel.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+      livePanel.style.maxHeight = Math.max(120, above) + 'px';
+    }
   }
-  placeBtn();
-  window.addEventListener('resize', function(){ placeBtn(); });
-  liveBtn.addEventListener('click', function(){
+  function toggleLive(){
     const on = !livePanel.classList.contains('on');
     if(on) placeLive();
     livePanel.classList.toggle('on', on);
     liveBtn.classList.toggle('on', on);
+  }
+  /* 拖动：轻微移动视为点击，明显拖动只移动按钮 */
+  let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  liveBtn.addEventListener('pointerdown', function(e){
+    dragging = true; moved = false;
+    sx = e.clientX; sy = e.clientY;
+    const r = liveBtn.getBoundingClientRect();
+    ox = r.left; oy = r.top;
+    liveBtn.classList.add('dragging');
+    try { liveBtn.setPointerCapture(e.pointerId); } catch(err){}
+    e.preventDefault();
   });
+  liveBtn.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if(!moved && Math.abs(dx) + Math.abs(dy) > 7) moved = true;
+    if(moved){
+      const p = clampPos(ox + dx, oy + dy);
+      applyPos(p[0], p[1]);
+    }
+  });
+  function endDrag(e){
+    if(!dragging) return;
+    dragging = false;
+    liveBtn.classList.remove('dragging');
+    if(moved){
+      try { localStorage.setItem(LIVE_KEY, JSON.stringify([parseFloat(liveBtn.style.left), parseFloat(liveBtn.style.top)])); } catch(err){}
+      if(livePanel.classList.contains('on')) placeLive();
+    } else {
+      toggleLive();
+    }
+  }
+  liveBtn.addEventListener('pointerup', endDrag);
+  liveBtn.addEventListener('pointercancel', endDrag);
+  initPos();
+  window.addEventListener('resize', function(){ initPos(); });
 
   function openHelp(){ document.getElementById('help').classList.add('on'); }
   document.getElementById('helpBtn').addEventListener('click', openHelp);
