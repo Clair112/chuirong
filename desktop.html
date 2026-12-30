@@ -173,30 +173,31 @@
     font-size:11px;letter-spacing:3px;color:#585f67;
   }
   .secH::after{content:"";flex:1;height:1px;background:#1b1f23}
-  /* 花旁的实时数据卡 */
-  #live{
-    position:fixed;left:18px;bottom:42px;z-index:5;
-    width:fit-content;max-width:300px;
-    background:rgba(8,10,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    border:1px solid #1c2228;border-radius:5px;overflow:hidden;transition:border-color .2s;
+  /* 花上方的实时数据按钮 + 卡片 */
+  #liveBtn{
+    position:fixed;left:50%;transform:translateX(-50%);top:200px;z-index:5;
+    display:flex;align-items:center;gap:7px;padding:8px 12px;
+    background:rgba(9,11,14,.5);border:1px solid #252c33;border-radius:6px;
+    color:#5d666f;font-size:11px;letter-spacing:2px;font-family:inherit;cursor:pointer;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    transition:color .2s,border-color .2s,background .2s;
   }
-  #live.on{border-color:#2a323a;background:rgba(7,9,11,.9);width:272px}
-  #liveHead{
-    display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;
-    font-size:10.5px;letter-spacing:2px;color:#5c656e;
+  #liveBtn .dot{width:5px;height:5px;border-radius:50%;background:#2f383f;flex:none;transition:background .2s}
+  #liveBtn:hover{color:#98a2ac;border-color:#333b43}
+  #liveBtn.on{color:#9fd8c2;border-color:#31413b;background:rgba(9,11,14,.78)}
+  #liveBtn.on .dot{background:#8fd0b8}
+  #livePanel{
+    position:fixed;left:50%;transform:translateX(-50%);top:auto;z-index:5;width:272px;
+    background:rgba(6,8,10,.96);border:1px solid #262d33;border-radius:5px;
+    max-height:0;overflow:hidden;opacity:0;pointer-events:none;
+    transition:max-height .3s cubic-bezier(.22,.7,.3,1),opacity .2s;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   }
-  #liveHead .dot{width:5px;height:5px;border-radius:50%;background:#2e373e;flex:none}
-  #live.on #liveHead .dot{background:#8fd0b8}
-  #liveHead .arw{margin-left:auto;font-size:11px;color:#3d454d;font-style:normal;padding-left:16px}
-  #liveHead .arw .minus,#live.on #liveHead .arw .plus{display:none}
-  #live.on #liveHead .arw .minus{display:inline}
-  #liveBody{max-height:0;width:0;overflow:hidden;
-    transition:max-height .3s cubic-bezier(.22,.7,.3,1),width 0s .3s}
-  #live.on #liveBody{max-height:60dvh;width:auto;overflow-y:auto;transition:max-height .3s cubic-bezier(.22,.7,.3,1)}
-  #liveBody .in{padding:2px 12px 10px;border-top:1px solid #161c21}
-  #liveBody .kv{font-size:10px;line-height:2;gap:12px}
-  #liveBody .kv span:first-child{flex:none;color:#59626b}
-  #liveBody .kv span:last-child{white-space:nowrap;text-align:right}
+  #livePanel.on{max-height:60dvh;opacity:1;pointer-events:auto;overflow-y:auto}
+  #livePanel .in{padding:10px 12px}
+  #livePanel .kv{font-size:9.5px;line-height:1.95;gap:12px}
+  #livePanel .kv span:first-child{flex:none;color:#59626b}
+  #livePanel .kv span:last-child{white-space:nowrap;text-align:right}
 </style>
 </head>
 <body>
@@ -208,9 +209,8 @@
 <button id="aboutBtn">关于</button>
 <button id="pull">设置</button>
 
-<div id="live">
-  <div id="liveHead"><span class="dot"></span>实时数据<em class="arw"><span class="plus">＋</span><span class="minus">－</span></em></div>
-  <div id="liveBody"><div class="in">
+<button id="liveBtn"><span class="dot"></span>实时数据</button>
+<div id="livePanel"><div class="in">
     <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
     <div class="kv"><span>已织 / 目标</span><span id="dCnt">0 / 300</span></div>
     <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
@@ -218,8 +218,7 @@
     <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
     <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
     <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
-  </div></div>
-</div>
+</div></div>
 
 <div id="hud">
   <div id="handle"><div class="bar"></div><div class="txt">设置</div></div>
@@ -1254,9 +1253,25 @@
 
   function openAbout(){ document.getElementById('about').classList.add('on'); }
   document.getElementById('aboutBtn').addEventListener('click', openAbout);
-  const liveEl = document.getElementById('live');
-  document.getElementById('liveHead').addEventListener('click', function(){
-    liveEl.classList.toggle('on');
+  const liveBtn = document.getElementById('liveBtn'), livePanel = document.getElementById('livePanel');
+  function placeBtn(){
+    const cy = window.innerHeight * 0.455;
+    const t = Math.max(48, cy - 138);
+    liveBtn.style.top = Math.min(t, cy - 46) + 'px';
+  }
+  function placeLive(){
+    placeBtn();
+    const r = liveBtn.getBoundingClientRect();
+    livePanel.style.bottom = (window.innerHeight - r.top + 10) + 'px';
+    livePanel.style.maxHeight = Math.max(120, r.top - 24) + 'px';
+  }
+  placeBtn();
+  window.addEventListener('resize', function(){ placeBtn(); });
+  liveBtn.addEventListener('click', function(){
+    const on = !livePanel.classList.contains('on');
+    if(on) placeLive();
+    livePanel.classList.toggle('on', on);
+    liveBtn.classList.toggle('on', on);
   });
   document.getElementById('gateAbout').addEventListener('click', openAbout);
   document.getElementById('about').addEventListener('click', function(){ document.getElementById('about').classList.remove('on'); });

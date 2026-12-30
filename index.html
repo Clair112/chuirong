@@ -163,40 +163,32 @@
   }
   .secH:first-of-type{margin-top:12px}
   .secH::after{content:'';flex:1;height:1px;background:#1b2127}
-  /* 花旁的实时数据卡 */
-  #live{
-    position:fixed;left:14px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:6;
-    width:fit-content;max-width:min(72vw,252px);
-    background:rgba(8,10,12,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    border:1px solid #1d2329;border-radius:5px;
-    overflow:hidden;transition:border-color .2s;
+  /* 花旁的实时数据按钮 + 卡片 */
+  #liveBtn{
+    position:fixed;left:50%;transform:translateX(-50%);top:224px;z-index:6;
+    display:flex;align-items:center;gap:6px;padding:7px 10px;
+    background:rgba(9,11,14,.55);border:1px solid #242b31;border-radius:15px;
+    color:#5b646d;font-size:9.5px;letter-spacing:1.5px;font-family:inherit;
+    cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    transition:color .2s,border-color .2s,background .2s;
   }
-  #live.on{border-color:#2b333b;background:rgba(7,9,11,.9);width:min(72vw,252px)}
-  #liveHead{
-    display:flex;align-items:center;gap:7px;padding:9px 11px;cursor:pointer;
-    font-size:10.5px;letter-spacing:2px;color:#5d666f;
+  #liveBtn .dot{width:5px;height:5px;border-radius:50%;background:#2f383f;flex:none;transition:background .2s}
+  #liveBtn.on{color:#9fd8c2;border-color:#31413b;background:rgba(9,11,14,.8)}
+  #liveBtn.on .dot{background:#8fd0b8}
+  #livePanel{
+    position:fixed;left:50%;top:auto;width:min(64vw,238px);z-index:6;
+    transform:translateX(-50%);
+    margin-bottom:10px;
+    background:rgba(6,8,10,.97);border:1px solid #262d33;border-radius:5px;
+    max-height:0;overflow:hidden;opacity:0;pointer-events:none;
+    transition:max-height .32s cubic-bezier(.22,.7,.3,1),opacity .2s;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   }
-  #liveHead .dot{
-    width:5px;height:5px;border-radius:50%;background:#2f383f;flex:none;transition:background .2s;
-  }
-  #live.on #liveHead .dot{background:#8fd0b8}
-  #liveHead .arw{
-    margin-left:auto;font-size:11px;color:#3f4750;font-style:normal;
-    padding-left:14px;transition:color .2s;
-  }
-  #live.on #liveHead .arw{color:#5d666f}
-  #liveHead .arw .minus,#live.on #liveHead .arw .plus{display:none}
-  #live.on #liveHead .arw .minus{display:inline}
-  #liveBody{
-    max-height:0;width:0;overflow:hidden;
-    transition:max-height .3s cubic-bezier(.22,.7,.3,1),width 0s .3s;
-  }
-  #live.on #liveBody{width:auto;transition:max-height .3s cubic-bezier(.22,.7,.3,1)}
-  #live.on #liveBody{max-height:44dvh;overflow-y:auto}
-  #liveBody .in{padding:2px 11px 10px;border-top:1px solid #171d22}
-  #liveBody .kv{font-size:9.5px;line-height:2;gap:10px}
-  #liveBody .kv span:first-child{flex:none;color:#5a636c}
-  #liveBody .kv span:last-child{color:#98a2ac;white-space:nowrap;text-align:right}
+  #livePanel.on{max-height:56dvh;opacity:1;pointer-events:auto}
+  #livePanel .in{padding:10px 12px}
+  #livePanel .kv{font-size:9.5px;line-height:2;gap:10px}
+  #livePanel .kv span:first-child{flex:none;color:#59626b}
+  #livePanel .kv span:last-child{color:#98a2ac;white-space:nowrap;text-align:right}
 
   .big{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}
   #len{font-size:40px;font-weight:200;line-height:.9;font-variant-numeric:tabular-nums;color:#dfe6ee}
@@ -238,9 +230,8 @@
 <canvas id="cv"></canvas>
 <div id="tip">等待呼吸</div>
 
-<div id="live">
-  <div id="liveHead"><span class="dot"></span>实时数据<em class="arw"><span class="plus">＋</span><span class="minus">－</span></em></div>
-  <div id="liveBody"><div class="in">
+<button id="liveBtn"><span class="dot"></span>实时数据</button>
+<div id="livePanel"><div class="in">
     <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
     <div class="kv"><span>已铺绒条 / 目标</span><span id="dCnt">0 / 300</span></div>
     <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
@@ -248,8 +239,7 @@
     <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
     <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
     <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
-  </div></div>
-</div>
+</div></div>
 
 <div id="hud">
   <div id="handle"><div class="bar"></div><div class="htxt">设置</div><div class="hact"><span id="hUse">用法</span><span class="hclose">收起</span></div></div>
@@ -1303,9 +1293,25 @@
     if(hudEl.classList.contains('on')) hudEl.scrollTop = 0;
   });
 
-  const liveEl = document.getElementById('live');
-  document.getElementById('liveHead').addEventListener('click', function(){
-    liveEl.classList.toggle('on');
+  const liveBtn = document.getElementById('liveBtn'), livePanel = document.getElementById('livePanel');
+  function placeBtn(){
+    const H = window.innerHeight, cy = H * 0.455;
+    const t = Math.min(Math.max(cy - 152, 224), Math.max(cy - 44, 224));
+    liveBtn.style.top = t + 'px';
+  }
+  function placeLive(){
+    placeBtn();
+    const r = liveBtn.getBoundingClientRect();
+    livePanel.style.bottom = (window.innerHeight - r.top + 10) + 'px';
+    livePanel.style.maxHeight = Math.max(110, r.top - 30) + 'px';
+  }
+  placeBtn();
+  window.addEventListener('resize', function(){ placeBtn(); });
+  liveBtn.addEventListener('click', function(){
+    const on = !livePanel.classList.contains('on');
+    if(on) placeLive();
+    livePanel.classList.toggle('on', on);
+    liveBtn.classList.toggle('on', on);
   });
 
   function openHelp(){ document.getElementById('help').classList.add('on'); }
