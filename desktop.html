@@ -173,14 +173,30 @@
     font-size:11px;letter-spacing:3px;color:#585f67;
   }
   .secH::after{content:"";flex:1;height:1px;background:#1b1f23}
-  .dbgT{
-    width:100%;margin:6px 0 0;padding:9px;background:transparent;
-    border:1px dashed #23272c;border-radius:3px;color:#4d555d;
-    font-size:11px;letter-spacing:2px;font-family:inherit;cursor:pointer;
+  /* 花旁的实时数据卡 */
+  #live{
+    position:fixed;left:18px;bottom:42px;z-index:5;
+    width:fit-content;max-width:300px;
+    background:rgba(8,10,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border:1px solid #1c2228;border-radius:5px;overflow:hidden;transition:border-color .2s;
   }
-  .dbgT:hover{border-color:#333a41;color:#788089}
-  #dbg{display:none;margin-top:6px}
-  #dbg.on{display:block}
+  #live.on{border-color:#2a323a;background:rgba(7,9,11,.9);width:272px}
+  #liveHead{
+    display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;
+    font-size:10.5px;letter-spacing:2px;color:#5c656e;
+  }
+  #liveHead .dot{width:5px;height:5px;border-radius:50%;background:#2e373e;flex:none}
+  #live.on #liveHead .dot{background:#8fd0b8}
+  #liveHead .arw{margin-left:auto;font-size:11px;color:#3d454d;font-style:normal;padding-left:16px}
+  #liveHead .arw .minus,#live.on #liveHead .arw .plus{display:none}
+  #live.on #liveHead .arw .minus{display:inline}
+  #liveBody{max-height:0;width:0;overflow:hidden;
+    transition:max-height .3s cubic-bezier(.22,.7,.3,1),width 0s .3s}
+  #live.on #liveBody{max-height:60dvh;width:auto;overflow-y:auto;transition:max-height .3s cubic-bezier(.22,.7,.3,1)}
+  #liveBody .in{padding:2px 12px 10px;border-top:1px solid #161c21}
+  #liveBody .kv{font-size:10px;line-height:2;gap:12px}
+  #liveBody .kv span:first-child{flex:none;color:#59626b}
+  #liveBody .kv span:last-child{white-space:nowrap;text-align:right}
 </style>
 </head>
 <body>
@@ -191,6 +207,19 @@
 <button id="musBtn" aria-label="环境音乐">♪</button>
 <button id="aboutBtn">关于</button>
 <button id="pull">设置</button>
+
+<div id="live">
+  <div id="liveHead"><span class="dot"></span>实时数据<em class="arw"><span class="plus">＋</span><span class="minus">－</span></em></div>
+  <div id="liveBody"><div class="in">
+    <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
+    <div class="kv"><span>已织 / 目标</span><span id="dCnt">0 / 300</span></div>
+    <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
+    <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
+    <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
+    <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
+    <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
+  </div></div>
+</div>
 
 <div id="hud">
   <div id="handle"><div class="bar"></div><div class="txt">设置</div></div>
@@ -263,16 +292,6 @@
   </div>
 
   <div class="secH">数据与操作</div>
-  <button class="dbgT" id="dbgBtn">实时数据 · 点开</button>
-  <div id="dbg">
-  <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
-  <div class="kv"><span>已织 / 目标</span><span id="dCnt">0 / 300</span></div>
-  <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
-  <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
-  <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
-  <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
-  <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
-  </div>
   <div class="btns">
     <button class="act" id="bImg">导入图片</button>
     <button class="act" id="bImgOff">移除图片</button>
@@ -1235,10 +1254,9 @@
 
   function openAbout(){ document.getElementById('about').classList.add('on'); }
   document.getElementById('aboutBtn').addEventListener('click', openAbout);
-  const dbgBtn = document.getElementById('dbgBtn'), dbgBox = document.getElementById('dbg');
-  dbgBtn.addEventListener('click', function(){
-    const on = dbgBox.classList.toggle('on');
-    dbgBtn.textContent = on ? '实时数据 · 收起' : '实时数据 · 点开';
+  const liveEl = document.getElementById('live');
+  document.getElementById('liveHead').addEventListener('click', function(){
+    liveEl.classList.toggle('on');
   });
   document.getElementById('gateAbout').addEventListener('click', openAbout);
   document.getElementById('about').addEventListener('click', function(){ document.getElementById('about').classList.remove('on'); });

@@ -163,12 +163,40 @@
   }
   .secH:first-of-type{margin-top:12px}
   .secH::after{content:'';flex:1;height:1px;background:#1b2127}
-  .dbgT{
-    width:100%;margin-top:16px;background:#0d1114;border:1px solid #1e252b;color:#68727c;
-    border-radius:4px;padding:10px;font-size:11px;font-family:inherit;letter-spacing:2px;
+  /* 花旁的实时数据卡 */
+  #live{
+    position:fixed;left:14px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:6;
+    width:fit-content;max-width:min(72vw,252px);
+    background:rgba(8,10,12,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border:1px solid #1d2329;border-radius:5px;
+    overflow:hidden;transition:border-color .2s;
   }
-  #dbg{display:none;margin-top:8px;padding:10px 12px;border:1px solid #171d22;border-radius:4px;background:#080b0d}
-  #dbg.on{display:block}
+  #live.on{border-color:#2b333b;background:rgba(7,9,11,.9);width:min(72vw,252px)}
+  #liveHead{
+    display:flex;align-items:center;gap:7px;padding:9px 11px;cursor:pointer;
+    font-size:10.5px;letter-spacing:2px;color:#5d666f;
+  }
+  #liveHead .dot{
+    width:5px;height:5px;border-radius:50%;background:#2f383f;flex:none;transition:background .2s;
+  }
+  #live.on #liveHead .dot{background:#8fd0b8}
+  #liveHead .arw{
+    margin-left:auto;font-size:11px;color:#3f4750;font-style:normal;
+    padding-left:14px;transition:color .2s;
+  }
+  #live.on #liveHead .arw{color:#5d666f}
+  #liveHead .arw .minus,#live.on #liveHead .arw .plus{display:none}
+  #live.on #liveHead .arw .minus{display:inline}
+  #liveBody{
+    max-height:0;width:0;overflow:hidden;
+    transition:max-height .3s cubic-bezier(.22,.7,.3,1),width 0s .3s;
+  }
+  #live.on #liveBody{width:auto;transition:max-height .3s cubic-bezier(.22,.7,.3,1)}
+  #live.on #liveBody{max-height:44dvh;overflow-y:auto}
+  #liveBody .in{padding:2px 11px 10px;border-top:1px solid #171d22}
+  #liveBody .kv{font-size:9.5px;line-height:2;gap:10px}
+  #liveBody .kv span:first-child{flex:none;color:#5a636c}
+  #liveBody .kv span:last-child{color:#98a2ac;white-space:nowrap;text-align:right}
 
   .big{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}
   #len{font-size:40px;font-weight:200;line-height:.9;font-variant-numeric:tabular-nums;color:#dfe6ee}
@@ -209,6 +237,19 @@
 
 <canvas id="cv"></canvas>
 <div id="tip">等待呼吸</div>
+
+<div id="live">
+  <div id="liveHead"><span class="dot"></span>实时数据<em class="arw"><span class="plus">＋</span><span class="minus">－</span></em></div>
+  <div id="liveBody"><div class="in">
+    <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
+    <div class="kv"><span>已铺绒条 / 目标</span><span id="dCnt">0 / 300</span></div>
+    <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
+    <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
+    <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
+    <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
+    <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
+  </div></div>
+</div>
 
 <div id="hud">
   <div id="handle"><div class="bar"></div><div class="htxt">设置</div><div class="hact"><span id="hUse">用法</span><span class="hclose">收起</span></div></div>
@@ -280,16 +321,6 @@
   </div>
 
   <div class="secH">数据与操作</div>
-  <button class="dbgT" id="dbgBtn">实时数据 · 点开</button>
-  <div id="dbg">
-    <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
-    <div class="kv"><span>已铺绒条 / 目标</span><span id="dCnt">0 / 300</span></div>
-    <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
-    <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
-    <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
-    <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
-    <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
-  </div>
 
   <div class="btns">
     <button class="act" id="bImg">导入图片</button>
@@ -1272,10 +1303,9 @@
     if(hudEl.classList.contains('on')) hudEl.scrollTop = 0;
   });
 
-  document.getElementById('dbgBtn').addEventListener('click', function(){
-    const d = document.getElementById('dbg');
-    d.classList.toggle('on');
-    this.textContent = d.classList.contains('on') ? '实时数据 · 收起' : '实时数据 · 点开';
+  const liveEl = document.getElementById('live');
+  document.getElementById('liveHead').addEventListener('click', function(){
+    liveEl.classList.toggle('on');
   });
 
   function openHelp(){ document.getElementById('help').classList.add('on'); }
