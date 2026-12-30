@@ -17,8 +17,9 @@
   /* 启动层 */
   #gate{
     position:fixed;inset:0;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:24px;
-    background:#000;padding:34px 28px;text-align:center;z-index:20;
+    align-items:center;justify-content:center;gap:16px;
+    background:#000;padding:calc(26px + env(safe-area-inset-top)) 24px 30px;
+    text-align:center;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;
   }
   #gate h1{font-size:17px;font-weight:200;letter-spacing:14px;color:#8a929e;padding-left:14px}
   #gate p{font-size:13px;line-height:2.1;color:#5c626b;max-width:320px}
@@ -31,7 +32,32 @@
   #gateMsg{color:#3f454c;font-size:11px;line-height:1.8;max-width:300px}
 
   .micwrap svg{width:100%;height:auto;display:block}
-  #gateMic{width:min(62vw,230px);margin:0 auto}
+  #gateMic{width:min(44vw,170px);margin:0 auto}
+
+  /* 用法卡 */
+  .use{
+    width:100%;max-width:330px;text-align:left;
+    border:1px solid #1e2429;border-radius:5px;padding:13px 15px 12px;
+    background:#070a0c;
+  }
+  .use .uh{
+    font-size:10px;letter-spacing:3px;color:#6f7a85;margin-bottom:9px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .use .uh::after{content:'';flex:1;height:1px;background:#1c2227}
+  .use ol{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .use li{display:flex;gap:9px;font-size:11.5px;line-height:1.65;color:#7c858f}
+  .use li b{
+    flex:none;width:19px;height:19px;border-radius:2px;background:#12171b;
+    color:#5f6b76;font-size:9.5px;font-weight:400;display:flex;align-items:center;
+    justify-content:center;margin-top:1px;font-family:ui-monospace,monospace;
+  }
+  .use li u{text-decoration:none;color:#c2ccd6}
+  .use .uNote{
+    margin-top:9px;padding-top:8px;border-top:1px solid #171c21;
+    font-size:10.5px;line-height:1.7;color:#4e575f;
+  }
+  .gateLinks{display:flex;gap:22px;align-items:center}
   #modalMic{width:min(72vw,270px);margin:0 auto}
   .air{animation:airflow 2.8s ease-in-out infinite}
   @keyframes airflow{0%,100%{opacity:.22}50%{opacity:.8}}
@@ -56,12 +82,17 @@
     padding:8px 10px;font-size:11.5px;font-family:inherit;min-height:34px;
   }
   .fchip.on,.schip.on{color:#dfe6ee;border-color:#4a5a55;background:#1b2226}
-  #aboutBtn{
-    position:fixed;top:calc(10px + env(safe-area-inset-top));left:70px;z-index:6;
+  #helpBtn{
+    position:fixed;top:calc(10px + env(safe-area-inset-top));left:64px;z-index:6;
     background:transparent;border:none;color:#3a4046;font-size:11px;
     font-family:ui-monospace,monospace;padding:8px;cursor:pointer;
   }
-  #gateAbout{
+  #aboutBtn{
+    position:fixed;top:calc(10px + env(safe-area-inset-top));left:108px;z-index:6;
+    background:transparent;border:none;color:#3a4046;font-size:11px;
+    font-family:ui-monospace,monospace;padding:8px;cursor:pointer;
+  }
+  #gateAbout,#gateHelp{
     background:transparent;border:none;color:#4a525b;font-size:11.5px;
     letter-spacing:3px;padding:6px 10px;font-family:inherit;text-decoration:underline;
     text-underline-offset:6px;text-decoration-color:#2a2f35;
@@ -72,6 +103,13 @@
     overflow-y:auto;-webkit-overflow-scrolling:touch;
   }
   #about.on{display:flex}
+  #help{position:fixed;inset:0;z-index:31;background:#04060a;display:none;flex-direction:column;padding:calc(34px + env(safe-area-inset-top)) 26px 30px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #help.on{display:flex}
+  #help h2{font-size:15px;font-weight:300;letter-spacing:4px;color:#cfd7e0;margin-bottom:16px}
+  #help .step{border-top:1px solid #161b20;padding:13px 0}
+  #help .step b{display:block;font-size:10px;letter-spacing:2px;color:#5c6873;margin-bottom:5px;font-family:ui-monospace,monospace}
+  #help .step p{font-size:12.5px;line-height:1.95;color:#828a94}
+  #help .close{margin-top:auto;font-size:11px;color:#4e565f;letter-spacing:3px;padding-top:20px}
   #about h2{font-size:15px;font-weight:300;letter-spacing:4px;color:#cfd7e0;margin-bottom:18px}
   #about p{font-size:12.5px;line-height:2.1;color:#828a94;margin-bottom:12px}
   #about .sign{font-size:10.5px;color:#4e565f;letter-spacing:2px;margin-top:10px}
@@ -102,13 +140,35 @@
   }
   #hud.on{transform:translateY(0)}
   #handle{
-    height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
-    cursor:pointer;position:sticky;top:0;background:rgba(9,11,14,.97);z-index:2;
-    margin:0 -16px;padding:0 16px;
+    height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    cursor:pointer;position:sticky;top:0;background:rgba(9,11,14,.98);z-index:2;
+    margin:0 -16px;padding:0 16px;border-bottom:1px solid #1a1f24;
   }
-  #handle .bar{width:46px;height:4px;border-radius:2px;background:#3d444b;transition:.2s}
-  #handle .txt{font-size:10.5px;color:#5c646d;letter-spacing:3px}
-  #hud.on #handle .bar{background:#6f7a85}
+  #handle .bar{display:none}
+  #handle .htxt{font-size:11.5px;color:#69737d;letter-spacing:4px;display:flex;align-items:center;gap:8px}
+  #handle .htxt::before{content:'';width:14px;height:1px;background:#39424a}
+  #handle .hact{display:flex;align-items:center;gap:14px}
+  #handle .hact #hUse{font-size:11px;color:#4b545d;letter-spacing:2px;padding:9px 4px}
+  #handle .hclose{
+    display:none;font-size:11px;color:#59636d;letter-spacing:2px;padding:9px 12px;
+    border:1px solid #232a30;border-radius:3px;
+  }
+  #hud.on #handle .htxt{color:#aab4be}
+  #hud.on #handle .hclose{display:block}
+
+  /* 分区标题 */
+  .secH{
+    display:flex;align-items:center;gap:10px;margin:20px 0 2px;
+    font-size:10px;letter-spacing:3px;color:#7c8792;
+  }
+  .secH:first-of-type{margin-top:12px}
+  .secH::after{content:'';flex:1;height:1px;background:#1b2127}
+  .dbgT{
+    width:100%;margin-top:16px;background:#0d1114;border:1px solid #1e252b;color:#68727c;
+    border-radius:4px;padding:10px;font-size:11px;font-family:inherit;letter-spacing:2px;
+  }
+  #dbg{display:none;margin-top:8px;padding:10px 12px;border:1px solid #171d22;border-radius:4px;background:#080b0d}
+  #dbg.on{display:block}
 
   .big{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}
   #len{font-size:40px;font-weight:200;line-height:.9;font-variant-numeric:tabular-nums;color:#dfe6ee}
@@ -124,10 +184,11 @@
 
   .ctl{margin-top:10px}
   .ctl .lb{display:flex;justify-content:space-between;font-size:11px;color:#606770;margin-bottom:2px}
-  input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;outline:none}
-  input[type=range]::-webkit-slider-runnable-track{height:3px;background:#22262b;border-radius:2px}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
-    background:#aeb6c0;margin-top:-9.5px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:38px;background:transparent;outline:none}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;background:#252a2f;border-radius:2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+    background:#b9c2cc;margin-top:-12px;box-shadow:0 2px 8px rgba(0,0,0,.7)}
+  input[type=range]:active::-webkit-slider-thumb{background:#e2e9f0}
 
   .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
   button.act{
@@ -150,7 +211,7 @@
 <div id="tip">等待呼吸</div>
 
 <div id="hud">
-  <div id="handle"><div class="bar"></div><div class="txt">上拉设置</div></div>
+  <div id="handle"><div class="bar"></div><div class="htxt">设置</div><div class="hact"><span id="hUse">用法</span><span class="hclose">收起</span></div></div>
 
   <div class="big">
     <div id="len">0.0</div>
@@ -160,14 +221,7 @@
 
   <div id="meter"><div id="meterFill"></div></div>
 
-  <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
-  <div class="kv"><span>已铺绒条 / 目标</span><span id="dCnt">0 / 300</span></div>
-  <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
-  <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
-  <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
-  <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
-  <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
-
+  <div class="secH">呼吸目标</div>
   <div class="ctl">
     <div class="lb"><span>目标呼气时长</span><b id="vT">3.0 s</b></div>
     <input type="range" id="sT" min="2" max="12" step="0.5" value="3">
@@ -180,6 +234,7 @@
     <div class="note">这朵花要多少次有效呼气才长成。数字越大长得越慢。进度只增不减，关掉再开还在。</div>
   </div>
 
+  <div class="secH">画面</div>
   <div class="ctl">
     <div class="lb"><span>背景色</span><b id="vBg">墨黑</b></div>
     <div class="sw">
@@ -211,6 +266,7 @@
     <div class="note">触发线 = 当前环境的“嘶”声底噪 × 倍数。吹不亮就往左拉到 2–3；有点风吹草动就自己亮，就往右。</div>
   </div>
 
+  <div class="secH">声音</div>
   <div class="ctl">
     <div class="lb"><span>治愈音景</span><b id="vM">55%</b></div>
     <div class="sw">
@@ -221,6 +277,18 @@
     </div>
     <input type="range" id="sM" min="0" max="100" step="5" value="55">
     <div class="note">四种音景都由程序实时合成，不带音频文件：呼吸垫（极低频起伏 + 气息）、溪流（细碎水声）、颂钵（14 秒一响的慢钟）、风（缓慢的竹叶声）。<br>它们刻意只占 60–500 Hz，把 700–6000 Hz 的高频让给“吹气”的嘶声，所以音乐不会抢麦克风。<br>外放时把音量压到一半以下、手机平放；戴耳机最稳。iPhone 拨了静音键会没有声音。</div>
+  </div>
+
+  <div class="secH">数据与操作</div>
+  <button class="dbgT" id="dbgBtn">实时数据 · 点开</button>
+  <div id="dbg">
+    <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
+    <div class="kv"><span>已铺绒条 / 目标</span><span id="dCnt">0 / 300</span></div>
+    <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
+    <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
+    <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
+    <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
+    <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
   </div>
 
   <div class="btns">
@@ -248,22 +316,41 @@
 
 <div id="gate">
   <h1>吹绒</h1>
-  <div class="ver">v3 · 四种花型 · 四种音景 · 2026.12</div>
-  <p>
-    日子是往上挤的，很多人越用力越觉得无力。<br>
-    深呼吸是身体最先会的自救。<br>
-    这只作品只有一个输入：你的呼气——不点、不划。<br>
-    一次长长的呼气，织进一根绒条，最后长成一朵<br>
-    绒花，不会开败的那种。
-  </p>
-  <div class="micwrap" id="gateMic"></div>
+  <div class="ver">v3.1 · 四种花型 · 四种音景</div>
+  <p>日子是往上挤的，越用力越觉得无力。<br>深呼吸，是身体最先会的自救。</p>
+
+  <div class="use">
+    <div class="uh">用法 · 三步开始</div>
+    <ol>
+      <li><b>01</b><span>点下面 <u>允许麦克风</u>，戴上耳机音效最好</span></li>
+      <li><b>02</b><span>手机底部麦克风离嘴 <u>约 10 厘米</u>，斜着吹</span></li>
+      <li><b>03</b><span><u>长长吐一口气 3 秒</u>，一口气织一根绒条</span></li>
+      <li><b>04</b><span>点底部 <u>设置</u>，可换花型、音景、目标时长</span></li>
+    </ol>
+    <div class="uNote">吹不亮 → 设置里「灵敏度」往左拉到 2–3；不想吹也能按住屏幕模拟。进度自动存，关掉再开接着长。</div>
+  </div>
+
   <button id="go">允许麦克风</button>
   <p id="gateMsg"></p>
-  <button id="gateAbout">创意说明</button>
+  <div class="gateLinks">
+    <button id="gateHelp">详细用法</button>
+    <button id="gateAbout">创意说明</button>
+  </div>
+</div>
+
+<div id="help">
+  <h2>怎么用</h2>
+  <div class="step"><b>01 · 打开麦克风</b><p>点启动页的「允许麦克风」，浏览器会弹权限，选允许。手机底部那排小孔（或顶部）就是麦克风，别用手指挡住。</p></div>
+  <div class="step"><b>02 · 找对距离</b><p>离嘴约 10 厘米，斜着对麦克风吹。正对着猛吹容易喷麦，反而不好判定。</p></div>
+  <div class="step"><b>03 · 吐一口长气</b><p>连续、均匀地吐 3 秒左右。这一口算一根绒条，几百根才长成一朵花。中途松开没关系，不计分也不清零。</p></div>
+  <div class="step"><b>04 · 调成自己的样子</b><p>点底部「设置」：目标呼气时长、目标次数、底色、绒花样式（重瓣·白 / 单瓣·藕 / 菊·金 / 牡丹·绯）、灵敏度、治愈音景，每项下面都有一句说明。</p></div>
+  <div class="step"><b>05 · 吹不动怎么办</b><p>把「灵敏度」往左拉到 2–3；还是不行就按住屏幕模拟吹气，也能把花养大。开音乐时戴耳机最稳，外放音量压到一半以下。</p></div>
+  <div class="close">点任意处关闭</div>
 </div>
 
 <button id="micBtn">麦克风</button>
 <button id="musBtn" aria-label="环境音乐">♪</button>
+<button id="helpBtn">用法</button>
 <button id="aboutBtn">关于</button>
 
 <div id="micModal">
@@ -298,7 +385,8 @@
     + '<path d="M118 148 h128" stroke="#8fd0b8" stroke-width=".8" stroke-opacity=".35"/>'
     + '</svg>';
 
-  document.getElementById('gateMic').innerHTML = MIC_SVG;
+  const gmic = document.getElementById('gateMic');
+  if(gmic) gmic.innerHTML = MIC_SVG;
   document.getElementById('modalMic').innerHTML = MIC_SVG;
 
   document.getElementById('micBtn').addEventListener('click', ()=>{
@@ -1181,6 +1269,23 @@
 
   document.getElementById('handle').addEventListener('click', ()=>{
     hudEl.classList.toggle('on');
+    if(hudEl.classList.contains('on')) hudEl.scrollTop = 0;
+  });
+
+  document.getElementById('dbgBtn').addEventListener('click', function(){
+    const d = document.getElementById('dbg');
+    d.classList.toggle('on');
+    this.textContent = d.classList.contains('on') ? '实时数据 · 收起' : '实时数据 · 点开';
+  });
+
+  function openHelp(){ document.getElementById('help').classList.add('on'); }
+  document.getElementById('helpBtn').addEventListener('click', openHelp);
+  document.getElementById('hUse').addEventListener('click', function(e){ e.stopPropagation(); openHelp(); });
+  const hClose = document.querySelector('#handle .hclose');
+  if(hClose) hClose.addEventListener('click', function(e){ e.stopPropagation(); hudEl.classList.remove('on'); });
+  document.getElementById('gateHelp').addEventListener('click', openHelp);
+  document.getElementById('help').addEventListener('click', function(){
+    document.getElementById('help').classList.remove('on');
   });
 
   document.getElementById('musBtn').addEventListener('click', ()=>{
@@ -1223,19 +1328,8 @@
     }
   });
 
-  // 上滑展开 / 下滑收起
-  let touchY = null;
-  hudEl.addEventListener('touchstart', e=>{ touchY = e.touches[0].clientY; }, {passive:true});
-  hudEl.addEventListener('touchend', e=>{
-    if(touchY === null) return;
-    const dy = e.changedTouches[0].clientY - touchY;
-    if(dy < -40 && !hudEl.classList.contains('on')) hudEl.classList.add('on');
-    if(dy > 40 && hudEl.classList.contains('on') && hudEl.scrollTop <= 0) hudEl.classList.remove('on');
-    touchY = null;
-  }, {passive:true});
-
   document.getElementById('go').addEventListener('click', async ()=>{
-    // 面板默认收起，先把画面留给结构；需要调参数时上拉
+    // 面板默认收起，把画面留满；点底部「设置」随时调参数
     document.getElementById('gate').style.display = 'none';
     loadProgress();
     refreshGoalLabel();

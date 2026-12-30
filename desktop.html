@@ -14,8 +14,9 @@
   /* 启动层 */
   #gate{
     position:fixed;inset:0;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:26px;
-    background:#000;padding:40px;text-align:center;z-index:20;
+    align-items:center;justify-content:center;gap:20px;
+    background:#000;padding:32px;text-align:center;z-index:20;
+    overflow-y:auto;
   }
   #gate h1{font-size:19px;font-weight:200;letter-spacing:16px;letter-spacing:15px;color:#8a929e;padding-left:0;text-indent:15px}
   #gate p{font-size:13.5px;line-height:2.2;color:#5c626b;max-width:420px}
@@ -109,10 +110,12 @@
 
   .ctl{margin-top:12px}
   .ctl .lb{display:flex;justify-content:space-between;font-size:11.5px;color:#606770;margin-bottom:2px}
-  input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;outline:none}
-  input[type=range]::-webkit-slider-runnable-track{height:3px;background:#22262b;border-radius:2px}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
-    background:#aeb6c0;margin-top:-8.5px;cursor:pointer}
+  input[type=range]{-webkit-appearance:none;width:100%;height:34px;background:transparent;outline:none}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;background:#242830;border-radius:2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+    background:#b9c1ca;margin-top:-10.5px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.6);
+    transition:background .15s}
+  input[type=range]:active::-webkit-slider-thumb{background:#cfd7e0}
 
   .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
   button.act{
@@ -136,6 +139,48 @@
   #hud.on ~ #pull{display:none}
 .ver{font-size:10.5px;letter-spacing:2px;color:#3c434c;margin-top:10px}
   .ver{font-size:10px;letter-spacing:2px;color:#404750;margin-bottom:4px}
+
+  /* 用法卡 */
+    .use{
+    width:min(540px,86vw);margin:22px auto 4px;padding:18px 22px 16px;
+    border:1px solid #1e2226;border-radius:5px;background:rgba(16,18,21,.6);text-align:left;
+  }
+  .use .uh{
+    display:flex;align-items:center;gap:12px;
+    font-size:11px;letter-spacing:3px;color:#6c757e;margin-bottom:12px;
+  }
+  .use .uh::after{content:"";flex:1;height:1px;background:#1e2226}
+  .use ol{list-style:none;margin:0;padding:0;
+    display:grid;grid-template-columns:1fr;gap:7px}
+  .use li{display:flex;gap:9px;font-size:12px;line-height:1.7;color:#7d858e}
+  .use li b{
+    font-weight:400;font-size:9.5px;color:#4d555d;background:#16191c;
+    border-radius:2px;padding:2px 5px;height:18px;line-height:14px;flex:none;margin-top:2px;
+  }
+  .use li u{text-decoration:none;color:#cfd7e0}
+  .use kbd{
+    font-family:ui-monospace,monospace;font-size:10.5px;color:#aeb6c0;
+    border:1px solid #262b30;border-radius:3px;padding:1px 4px;
+  }
+  .use .un{
+    margin-top:12px;padding-top:11px;border-top:1px solid #1a1e22;
+    font-size:11px;line-height:1.9;color:#565e66;
+  }
+
+  /* 面板分区 */
+  .secH{
+    display:flex;align-items:center;gap:12px;margin:20px 0 4px;
+    font-size:11px;letter-spacing:3px;color:#585f67;
+  }
+  .secH::after{content:"";flex:1;height:1px;background:#1b1f23}
+  .dbgT{
+    width:100%;margin:6px 0 0;padding:9px;background:transparent;
+    border:1px dashed #23272c;border-radius:3px;color:#4d555d;
+    font-size:11px;letter-spacing:2px;font-family:inherit;cursor:pointer;
+  }
+  .dbgT:hover{border-color:#333a41;color:#788089}
+  #dbg{display:none;margin-top:6px}
+  #dbg.on{display:block}
 </style>
 </head>
 <body>
@@ -158,14 +203,8 @@
 
   <div id="meter"><div id="meterFill"></div></div>
 
-  <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
-  <div class="kv"><span>已织 / 目标</span><span id="dCnt">0 / 300</span></div>
-  <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
-  <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
-  <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
-  <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
-  <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
 
+  <div class="secH">呼吸目标</div>
   <div class="ctl">
     <div class="lb"><span>目标呼气时长</span><b id="vT">3.0 s</b></div>
     <input type="range" id="sT" min="2" max="12" step="0.5" value="3">
@@ -178,6 +217,7 @@
     <div class="note">这朵花要多少次有效呼气才长成，越大越慢；进度只增不减。</div>
   </div>
 
+  <div class="secH">画面</div>
   <div class="ctl">
     <div class="lb"><span>背景色</span><b id="vBg">墨黑</b></div>
     <div class="sw">
@@ -203,6 +243,7 @@
     <div class="note">只换花的样子：瓣数、层数、瓣形宽窄，呼吸规则与进度不变，随时可换。</div>
   </div>
 
+  <div class="secH">声音</div>
   <div class="ctl">
     <div class="lb"><span>灵敏度</span><b id="vK">5.0</b></div>
     <input type="range" id="sK" min="1.5" max="12" step="0.5" value="5">
@@ -221,6 +262,17 @@
     <div class="note">四种音景都由程序实时合成，不带音频文件，只占 60–500 Hz，把 700–6000 Hz 让给吹气的嘶声，所以不抢麦克风。外放把音量压到一半以下，戴耳机最稳。</div>
   </div>
 
+  <div class="secH">数据与操作</div>
+  <button class="dbgT" id="dbgBtn">实时数据 · 点开</button>
+  <div id="dbg">
+  <div class="kv"><span>目标 / 有效门槛</span><span id="dTgt">3.0 s / 1.4 s</span></div>
+  <div class="kv"><span>已织 / 目标</span><span id="dCnt">0 / 300</span></div>
+  <div class="kv"><span>稳定度 S / 闭合率 c</span><span id="dS">0.00 / 0.30</span></div>
+  <div class="kv"><span>音量 rms</span><span id="dRms">0.000000</span></div>
+  <div class="kv"><span>噪声底 / 触发线</span><span id="dThr">—</span></div>
+  <div class="kv"><span>输入源 / 帧率</span><span id="dSrc">— / --</span></div>
+  <div class="kv"><span>图片</span><span id="dImg">未导入</span></div>
+  </div>
   <div class="btns">
     <button class="act" id="bImg">导入图片</button>
     <button class="act" id="bImgOff">移除图片</button>
@@ -254,12 +306,20 @@
   <h1>吹绒</h1>
   <div class="ver">v3 · 四种花型 · 四种音景 · 2026.12</div>
   <p>
-    日子是往上挤的，很多人越用力越觉得无力。<br>
-    深呼吸是身体最先会的自救。<br>
-    这只作品只有一个输入：你的呼气——不点、不划。<br>
-    靠近笔记本上方的麦克风（或耳机麦），长长地吐气，<br>
-    一口气织一根绒条，最后长成一朵不会开败的绒花。
+    日子是往上挤的，越用力越觉得无力。<br>
+    深呼吸，是身体最先会的自救。<br>
+    这只作品只有一个输入：你的呼气。
   </p>
+  <div class="use">
+    <div class="uh">用法 · 三步开始</div>
+    <ol>
+      <li><b>01</b><span>点下面 <u>允许麦克风</u>，戴上耳机音效最好</span></li>
+      <li><b>02</b><span>笔记本麦克风在屏幕上方，离嘴约 <u>10 厘米</u>，斜着吹</span></li>
+      <li><b>03</b><span>长吐一口气 <u>3 秒</u>，一口气织一根绒条</span></li>
+      <li><b>04</b><span>按 <kbd>P</kbd> 开设置　<kbd>空格</kbd> 按住模拟吹气　<kbd>F</kbd> 全屏</span></li>
+    </ol>
+    <div class="un">吹不亮 → 设置里「灵敏度」往左拉到 2–3；不想吹也能按住空格模拟。进度自动存，关掉再开接着长。</div>
+  </div>
   <div class="micwrap" id="gateMic"></div>
   <button id="go">允许麦克风</button>
   <p id="gateMsg"></p>
@@ -1144,6 +1204,9 @@
     const on = (typeof force === 'boolean') ? force : !hudEl.classList.contains('on');
     hudEl.classList.toggle('on', on);
     document.getElementById('pull').style.display = on ? 'none' : 'block';
+    const mb = document.getElementById('musBtn');
+    if(mb){ mb.style.right = on ? '366px' : '18px'; mb.style.opacity = on ? '.55' : '1';
+            mb.style.transition = 'right .34s cubic-bezier(.22,.7,.3,1),opacity .2s'; }
   }
   document.getElementById('handle').addEventListener('click', ()=>togglePanel(false));
   document.getElementById('pull').addEventListener('click', ()=>togglePanel(true));
@@ -1172,6 +1235,11 @@
 
   function openAbout(){ document.getElementById('about').classList.add('on'); }
   document.getElementById('aboutBtn').addEventListener('click', openAbout);
+  const dbgBtn = document.getElementById('dbgBtn'), dbgBox = document.getElementById('dbg');
+  dbgBtn.addEventListener('click', function(){
+    const on = dbgBox.classList.toggle('on');
+    dbgBtn.textContent = on ? '实时数据 · 收起' : '实时数据 · 点开';
+  });
   document.getElementById('gateAbout').addEventListener('click', openAbout);
   document.getElementById('about').addEventListener('click', function(){ document.getElementById('about').classList.remove('on'); });
 
