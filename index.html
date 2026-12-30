@@ -165,7 +165,7 @@
   .secH::after{content:'';flex:1;height:1px;background:#1b2127}
   /* 花旁的实时数据按钮 + 卡片 */
   #liveBtn{
-    position:fixed;left:50%;transform:translateX(-50%);top:224px;z-index:6;
+    position:fixed;left:calc(50% + 56px);transform:translateX(-50%);top:224px;z-index:6;
     display:flex;align-items:center;gap:6px;padding:7px 10px;
     background:rgba(9,11,14,.55);border:1px solid #242b31;border-radius:15px;
     color:#5b646d;font-size:9.5px;letter-spacing:1.5px;font-family:inherit;
@@ -176,7 +176,7 @@
   #liveBtn.on{color:#9fd8c2;border-color:#31413b;background:rgba(9,11,14,.8)}
   #liveBtn.on .dot{background:#8fd0b8}
   #livePanel{
-    position:fixed;left:50%;top:auto;width:min(64vw,238px);z-index:6;
+    position:fixed;left:calc(50% + 56px);top:auto;width:min(64vw,238px);z-index:6;
     transform:translateX(-50%);
     margin-bottom:10px;
     background:rgba(6,8,10,.97);border:1px solid #262d33;border-radius:5px;

@@ -175,7 +175,7 @@
   .secH::after{content:"";flex:1;height:1px;background:#1b1f23}
   /* 花上方的实时数据按钮 + 卡片 */
   #liveBtn{
-    position:fixed;left:50%;transform:translateX(-50%);top:200px;z-index:5;
+    position:fixed;left:calc(50% + 78px);transform:translateX(-50%);top:200px;z-index:5;
     display:flex;align-items:center;gap:7px;padding:8px 12px;
     background:rgba(9,11,14,.5);border:1px solid #252c33;border-radius:6px;
     color:#5d666f;font-size:11px;letter-spacing:2px;font-family:inherit;cursor:pointer;
@@ -187,7 +187,7 @@
   #liveBtn.on{color:#9fd8c2;border-color:#31413b;background:rgba(9,11,14,.78)}
   #liveBtn.on .dot{background:#8fd0b8}
   #livePanel{
-    position:fixed;left:50%;transform:translateX(-50%);top:auto;z-index:5;width:272px;
+    position:fixed;left:calc(50% + 78px);transform:translateX(-50%);top:auto;z-index:5;width:272px;
     background:rgba(6,8,10,.96);border:1px solid #262d33;border-radius:5px;
     max-height:0;overflow:hidden;opacity:0;pointer-events:none;
     transition:max-height .3s cubic-bezier(.22,.7,.3,1),opacity .2s;
